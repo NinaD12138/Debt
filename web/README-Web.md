@@ -1,4 +1,6 @@
-# Debt at the Door — Web Frontend
+# Debt at the Door — Compact Frontend
+
+This document describes the supplied compact interface, available at `/original.html`. The merged animated game runs at `/` with the same mock and replay query parameters. The animated interface uses the score display in its header and retains the wall dialogue panel.
 
 A voice-driven comedy game. The guy in Unit 3-07 owes 80K to a loan shark.
 **Act 1:** he won't open the door — talk your way in.
@@ -55,7 +57,7 @@ The backend README and `data/rules.json` are the source of truth. In short:
 | 1, door closed | unlimited | trust -20 to +40 | 70 or higher opens the door |
 | 2, door open | up to 10 open-door turns | fear +0 to +30 | 85 or higher → **paid**; below 15 after 3 turns of Act 2 → **police**; tenth open-door turn → **kicked** |
 
-The meter on the right shows trust in Act 1 and fear in Act 2. The green tick is the goal (60 / 85), the white tick the police line (25 / 15). These numbers are copied in `METER` in `game.js`; update them if the rules change.
+The meter on the right shows trust in Act 1 and fear in Act 2. The green tick is the goal (70 / 85), the white tick in Act 2 marks the police check at 15. These numbers are copied in `METER` in `game.js`; update them if the rules change.
 
 ## API contract
 

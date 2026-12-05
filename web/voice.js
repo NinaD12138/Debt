@@ -114,6 +114,19 @@ window.Voice = (() => {
     });
   }
 
+  function configureUtterance(u, stage) {
+    u.lang = LANG; u.rate = 1.05;
+    if (stage === 1 || stage === 2) {
+      const voices = speechSynthesis.getVoices().filter(voice => /^en(?:-|$)/i.test(voice.lang));
+      const firstVoice = voices.find(voice => voice.default) ?? voices[0];
+      const alternateVoice = voices.find(voice => voice.voiceURI !== firstVoice?.voiceURI);
+      const voice = stage === 2 ? alternateVoice ?? firstVoice : firstVoice;
+      if (voice) u.voice = voice;
+      u.pitch = stage === 2 ? 1.35 : 0.75;
+      u.rate = stage === 2 ? 1.12 : 0.93;
+    }
+  }
+
   // Fallback when TTS fails: the browser's own voice, with a fake loudness wave
   function speakFallback(text, onStart, stage) {
     return new Promise((resolve) => {
@@ -121,16 +134,7 @@ window.Voice = (() => {
       if (!window.speechSynthesis) return resolve();
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = LANG; u.rate = 1.05;
-      if (stage === 1 || stage === 2) {
-        const voices = speechSynthesis.getVoices().filter(voice => /^en(?:-|$)/i.test(voice.lang));
-        const firstVoice = voices.find(voice => voice.default) ?? voices[0];
-        const alternateVoice = voices.find(voice => voice.voiceURI !== firstVoice?.voiceURI);
-        const voice = stage === 2 ? alternateVoice ?? firstVoice : firstVoice;
-        if (voice) u.voice = voice;
-        u.pitch = stage === 2 ? 1.35 : 0.75;
-        u.rate = stage === 2 ? 1.12 : 0.93;
-      }
+      configureUtterance(u, stage);
       let raf = 0, t0 = performance.now(), done = false;
       const tick = () => {
         const t = (performance.now() - t0) / 1000;
@@ -210,6 +214,6 @@ window.Voice = (() => {
   return {
     supported: !!SR, lang: LANG, unlock: ac,
     listen, stop: stopListening, pause, resume,
-    speak, onLoudness, playFiller, playSfx, playLoop, stopLoop
+    speak, configureUtterance, onLoudness, playFiller, playSfx, playLoop, stopLoop
   };
 })();

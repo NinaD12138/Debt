@@ -1,0 +1,18 @@
+{
+  "sampleRate": 48000,
+  "duration": 3.6,
+  "cues": [
+    {
+      "file": "door_swing.wav",
+      "start": 0.445
+    },
+    {
+      "file": "door_slam.wav",
+      "start": 0.8
+    },
+    {
+      "file": "falling_debris.wav",
+      "start": 0.82
+    }
+  ]
+}

@@ -1,0 +1,355 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3-07 · 门口小人</title><style>
+*{box-sizing:border-box}html{color-scheme:light}body{margin:0;color:#3b3028;background:#f3ede1;font:16px/1.5 system-ui,sans-serif}main{margin:24px auto;padding:0 18px;max-width:1220px}h1{margin:0 0 12px;font-size:20px}canvas{width:100%;height:auto;display:block;aspect-ratio:16/9;background:#c9ae78;border-radius:5px}footer{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:14px}button{font:inherit;padding:7px 14px;background:#5e4432;color:white;border:0;border-radius:5px;cursor:pointer}input{accent-color:#6c4f3c}.file{border:1px solid #a99782;padding:6px 12px;border-radius:5px;cursor:pointer}.file:focus-within{outline:2px solid #684933}#voicefile{position:absolute;width:1px;height:1px;opacity:0}label{display:flex;gap:5px;align-items:center}</style>
+<main><h1>3-07 · 门口小人</h1><canvas width="1920" height="1080" aria-label="小人站在门槛内侧说话，两边胡尖一高一低，身体轻轻晃动"></canvas><footer><button type="button">重播说话动画</button><button type="button" id="blink">眨一下眼</button><label class="file">载入配音<input type="file" accept="audio/*" id="voicefile"></label><label><input id="shake" type="checkbox" checked>身体轻晃</label><label><input id="lines" type="checkbox" checked>胡子动作</label></footer><p id="err" role="status"></p></main>
+<script>
+const initialSpec={"id": "doorway_actor_speech", "canvas": {"width": 1920, "height": 1080}, "nodes": [{"id": "body_rig", "type": "group", "parent": null, "pivot": [1013.48, 869.67]}, {"id": "leg_l", "type": "sprite", "parent": "body_rig", "src": "layers/leg_l.png", "x": 879, "y": 859, "width": 99, "height": 89, "pivot": [963.76, 871.09], "anchor": [84.76, 12.09], "visible": true}, {"id": "leg_r", "type": "sprite", "parent": "body_rig", "src": "layers/leg_r.png", "x": 1051, "y": 859, "width": 99, "height": 91, "pivot": [1063.9, 871.09], "anchor": [12.9, 12.09], "visible": true}, {"id": "upper_body", "type": "group", "parent": "body_rig", "pivot": [1013.48, 869.67]}, {"id": "arm_l", "type": "sprite", "parent": "upper_body", "src": "layers/arm_l.png", "x": 857, "y": 740, "width": 122, "height": 112, "pivot": [970.86, 748.29], "anchor": [113.86, 8.29], "visible": true}, {"id": "torso", "type": "sprite", "parent": "upper_body", "src": "layers/torso.png", "x": 940, "y": 708, "width": 153, "height": 182, "pivot": [1011.34, 832.05], "anchor": [71.34, 124.05], "visible": true}, {"id": "arm_r", "type": "sprite", "parent": "upper_body", "src": "layers/arm_r.png", "x": 1056, "y": 728, "width": 81, "height": 105, "pivot": [1061.77, 737.65], "anchor": [5.77, 9.65], "visible": true}, {"id": "collar", "type": "sprite", "parent": "upper_body", "src": "layers/collar.png", "x": 974, "y": 734, "width": 79, "height": 42, "pivot": [1013.42, 755.29], "anchor": [39.42, 21.29], "visible": true}, {"id": "head_rig", "type": "group", "parent": "upper_body", "pivot": [1012.76, 733.39]}, {"id": "head", "type": "sprite", "parent": "head_rig", "src": "layers/head.png", "x": 853, "y": 384, "width": 323, "height": 366, "pivot": [1012.76, 733.39], "anchor": [159.76, 349.39], "visible": true}, {"id": "brow_l", "type": "sprite", "parent": "head_rig", "src": "layers/brow_l.png", "x": 908, "y": 494, "width": 65, "height": 38, "pivot": [940.17, 513.21], "anchor": [32.17, 19.21], "visible": true}, {"id": "brow_r", "type": "sprite", "parent": "head_rig", "src": "layers/brow_r.png", "x": 1041, "y": 470, "width": 56, "height": 47, "pivot": [1068.99, 493.22], "anchor": [27.99, 23.22], "visible": true}, {"id": "eye_l", "type": "sprite", "parent": "head_rig", "src": "layers/eye_l.png", "x": 900, "y": 532, "width": 68, "height": 53, "pivot": [934.27, 558.05], "anchor": [34.27, 26.05], "visible": true}, {"id": "eye_r", "type": "sprite", "parent": "head_rig", "src": "layers/eye_r.png", "x": 1040, "y": 515, "width": 75, "height": 60, "pivot": [1077.83, 545.0], "anchor": [37.83, 30.0], "visible": true}, {"id": "lower_lip", "type": "sprite", "parent": "head_rig", "src": "layers/lower_lip.png", "x": 986, "y": 714, "width": 55, "height": 18, "pivot": [1013.84, 722.66], "anchor": [27.84, 8.66], "visible": true}, {"id": "mouth", "type": "sprite", "parent": "head_rig", "src": "layers/mouth.png", "x": 971, "y": 673, "width": 79, "height": 33, "pivot": [1010.47, 689.4], "anchor": [39.47, 16.4], "visible": true}, {"id": "moustache", "type": "sprite", "parent": "head_rig", "src": "layers/moustache.png", "x": 929, "y": 612, "width": 167, "height": 92, "pivot": [1012.37, 657.62], "anchor": [83.37, 45.62], "visible": true}, {"id": "nose", "type": "sprite", "parent": "head_rig", "src": "layers/nose.png", "x": 953, "y": 588, "width": 111, "height": 62, "pivot": [1008.79, 618.67], "anchor": [55.79, 30.67], "visible": true}], "vowel": "layers/mouth-vowel.png", "hairDetail": "layers/moustache-detail.png", "crop": {"x": 816, "y": 350, "width": 392, "height": 620}};
+const duration = 3.8;
+
+// Each entry is one syllable: onset, duration, stress. The gaps separate three phrases.
+const syllables = [
+  [0.25, 0.22, 0.60], [0.44, 0.36, 0.97],
+  [1.06, 0.26, 0.69], [1.25, 0.21, 0.54], [1.42, 0.30, 0.94],
+  [1.66, 0.20, 0.57], [1.80, 0.37, 1.00],
+  [2.47, 0.28, 0.84], [2.68, 0.23, 0.63], [2.85, 0.23, 0.69], [3.01, 0.38, 0.91]
+];
+
+function clamp(value) { return Math.max(0, Math.min(1, value)); }
+function smooth(value) { const x = clamp(value); return x * x * (3 - 2 * x); }
+
+function demoLevel(seconds) {
+  let level = 0;
+  for (const [onset, length, stress] of syllables) {
+    const beat = (seconds-onset)/length;
+    if (beat <= 0 || beat >= 1) continue;
+    const attack = smooth(beat/0.24);
+    const tail = 1-smooth((beat-0.38)/0.62);
+    level = Math.max(level, stress * attack * tail);
+  }
+  return level;
+}
+
+function createSpeechMeter(analyser) {
+  analyser.fftSize = 1024;
+  const samples = new Float32Array(analyser.fftSize);
+  let level = 0, last = 0;
+  return function readLevel() {
+    analyser.getFloatTimeDomainData(samples);
+    let sum = 0;
+    for(const sample of samples)sum += sample*sample;
+    const rms = Math.sqrt(sum/samples.length);
+    const target = clamp((rms-0.014)/0.14);
+    const now = analyser.context.currentTime;
+    const dt = last ? Math.min(0.25, Math.max(0,now-last)) : 1/60;
+    last = now;
+    const smoothing = target>level ? 0.022 : 0.052;
+    level += (target-level)*(1-Math.exp(-dt/smoothing));
+    if(level<0.012 && target===0)level=0;
+    return level;
+  };
+}
+
+async function createRig(spec, baseURL) {
+  const images = new Map();
+  await Promise.all(spec.nodes.filter(node => node.type === 'sprite').map(async node => {
+    const image = new Image();
+    image.src = new URL(node.src, baseURL).href;
+    await image.decode();
+    images.set(node.id, image);
+  }));
+
+  return {
+    width: spec.canvas.width,
+    height: spec.canvas.height,
+    nodes: spec.nodes,
+    // The caller controls clearing and the outer scale. All pose entries are optional.
+    draw(ctx, pose = {}, painters = {}) {
+      const evaluated = new Map();
+      for (const node of spec.nodes) {
+        const parent = evaluated.get(node.parent);
+        const state = pose[node.id] ?? {};
+        const visible = (parent?.visible ?? true) && (state.visible ?? node.visible ?? true);
+        const matrix = parent ? DOMMatrix.fromMatrix(parent.matrix) : new DOMMatrix();
+        const [px, py] = node.pivot;
+        matrix.translateSelf(px + (state.x ?? 0), py + (state.y ?? 0));
+        matrix.rotateSelf(state.rotation ?? 0);
+        matrix.scaleSelf(state.scaleX ?? 1, state.scaleY ?? 1);
+        matrix.translateSelf(-px, -py);
+        evaluated.set(node.id, { matrix, visible });
+        if (!visible || node.type !== 'sprite') continue;
+        ctx.save();
+        ctx.transform(matrix.a, matrix.b, matrix.c, matrix.d, matrix.e, matrix.f);
+        const image=images.get(node.id);
+        if(painters[node.id])painters[node.id](ctx,image,node);
+        else ctx.drawImage(image,node.x,node.y);
+        ctx.restore();
+      }
+    }
+  };
+}
+
+// Seconds from the start of the gesture. The second lid trails by less than one frame.
+const blinkDuration = 0.30;
+const closeTime = 0.088;
+const holdEnd = 0.137;
+const secondEyeDelay = 0.011;
+
+function blinkEase(t) {
+  return t * t * (3 - 2 * t);
+}
+
+function eyelidAt(seconds, right = false) {
+  const t = seconds - (right ? secondEyeDelay : 0);
+  const end = blinkDuration - secondEyeDelay;
+  if (!(t > 0 && t < end)) return 0;
+  if (t < closeTime) return blinkEase(t / closeTime);
+  if (t <= holdEnd) return 1;
+  return 1 - blinkEase((t - holdEnd) / (end - holdEnd));
+}
+
+// Work in eye-local coordinates, from the nose towards the outside of the face.
+function paintEyelid(ctx, sprite, node, closed) {
+  const {x, y, width: w, height: h} = node;
+  if (closed === 0) {
+    ctx.drawImage(sprite, x, y);
+    return;
+  }
+
+  const left = node.id === 'eye_l';
+  const inner = 0.026, outer = left ? 0.806 : 0.819;
+  const innerY = -0.12 + 0.72 * closed;
+  const outerY = innerY - (left ? 0.025 : 0.065) * closed;
+  const middleY = innerY - 0.10 + 0.34 * closed;
+  const ink = Math.min(1, closed * 2.6);
+
+  ctx.save();
+  ctx.translate(x + (left ? w : 0), y);
+  ctx.scale(left ? -w : w, h);
+  if (closed < 1) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, innerY);
+    ctx.lineTo(inner, innerY);
+    ctx.quadraticCurveTo(0.46, middleY, outer, outerY);
+    ctx.lineTo(1, outerY - 0.10 * closed);
+    ctx.lineTo(1, 1);
+    ctx.lineTo(0, 1);
+    ctx.closePath();
+    ctx.clip();
+    if (left) { ctx.translate(1, 0); ctx.scale(-1, 1); }
+    ctx.drawImage(sprite, 0, 0.13 * closed, 1, 1 - 0.52 * closed);
+    ctx.restore();
+  }
+
+  ctx.globalAlpha *= ink;
+  ctx.fillStyle = '#100f0f';
+  ctx.beginPath();
+  ctx.moveTo(inner, innerY + 0.01);
+  ctx.quadraticCurveTo(0.45, middleY + 0.046, outer + 0.035, outerY - 0.019);
+  ctx.quadraticCurveTo(outer + 0.06, outerY + 0.015, outer, outerY + 0.063);
+  ctx.quadraticCurveTo(0.43, middleY + 0.17, inner, innerY + 0.05);
+  ctx.quadraticCurveTo(inner - 0.01, innerY + 0.028, inner, innerY + 0.01);
+  ctx.fill();
+
+  // These two tapered tips continue the lash shape in the original artwork.
+  ctx.globalAlpha *= closed;
+  ctx.beginPath();
+  ctx.moveTo(outer - 0.13, outerY + 0.087);
+  ctx.quadraticCurveTo(outer - 0.018, outerY + 0.008, outer + 0.045, outerY - 0.13);
+  ctx.quadraticCurveTo(outer + 0.081, outerY - 0.135, outer + 0.063, outerY - 0.077);
+  ctx.quadraticCurveTo(outer + 0.005, outerY + 0.063, outer - 0.076, outerY + 0.107);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(outer - 0.06, outerY + 0.056);
+  ctx.quadraticCurveTo(outer + 0.068, outerY + 0.008, 0.962, outerY - 0.066);
+  ctx.quadraticCurveTo(0.984, outerY - 0.055, 0.966, outerY - 0.027);
+  ctx.quadraticCurveTo(outer + 0.096, outerY + 0.082, outer - 0.052, outerY + 0.108);
+  ctx.fill();
+  ctx.restore();
+}
+
+
+const defaultManifest = new URL('./web/assets/actor-speech/manifest.json',location.href);
+const tau=2*Math.PI;
+const nativeToScene=0.421;
+
+
+// Transform each column before rotating the complete head. No cut through the middle of the hair.
+function whiskerPainter(detail){
+  const tile=document.createElement('canvas');
+  const source=document.createElement('canvas');
+  const margin=65;
+  let left=0,right=0,lip=0;
+  function draw(ctx,image,node){
+    if(!left&&!right&&!lip){ctx.drawImage(image,node.x,node.y);return;}
+    const w=detail.width,h=detail.height;
+    if(tile.width!==w+margin*2||tile.height!==h+margin*2){
+      tile.width=w+margin*2;tile.height=h+margin*2;
+      source.width=w;source.height=h;source.getContext('2d').drawImage(detail,0,0);
+    }
+    const tx=tile.getContext('2d');
+    tx.clearRect(0,0,tile.width,tile.height);
+    const centre=w*.488;
+    for(let i=-10;i<w+10;i++){
+      const span=i+.5-centre;
+      const edge=Math.min(1,Math.abs(span)/(span<0?centre:w-centre));
+      const flex=edge*edge*(2.25-1.25*edge);
+      const tip=span<0?left:right;
+      const sx=i+tip*flex*(span<0?1:-1)*4.0;
+      if(sx<0||sx+1>w)continue;
+      const dy=flex*tip*57;
+      const stretch=1+tip*flex*.06-lip*.044*(1-flex);
+      tx.drawImage(source,sx,0,1,h,i+margin,margin+dy+lip*(1-flex)*1.5,1,h*stretch);
+    }
+    const sx=node.width/w,sy=node.height/h;
+    ctx.drawImage(tile,node.x-margin*sx,node.y-margin*sy,tile.width*sx,tile.height*sy);
+  }
+  return {draw,set(l,r,jaw){left=l;right=r;lip=jaw;}};
+}
+
+async function createActorSpeech(canvas,{manifestURL=defaultManifest,spec}={}){
+  const base=new URL(manifestURL,document.baseURI);
+  if(!spec){
+    const response=await fetch(base);
+    if(!response.ok)throw Error('角色图层清单加载失败 '+response.status);
+    spec=await response.json();
+  }
+  async function loadImage(path){
+    const image=new Image();image.src=new URL(path,base).href;await image.decode();return image;
+  }
+  const [rig,bg,vowel,detail,neutral,neutralPatch]=await Promise.all([
+    createRig(spec,base),loadImage('background.png'),loadImage(spec.vowel),
+    loadImage(spec.hairDetail),loadImage('neutral-actor.png'),loadImage('neutral-patch.png')
+  ]);
+  canvas.width=spec.canvas.width;canvas.height=spec.canvas.height;
+  const ctx=canvas.getContext('2d'),hair=whiskerPainter(detail);
+  const {x,y}=spec.crop;
+  let opening=0;
+  function paintMouth(ctx,image,n){
+    ctx.drawImage(image,n.x,n.y);
+    if(opening>0){ctx.globalAlpha*=opening;ctx.drawImage(vowel,n.x,n.y);}
+  }
+  const eyes = spec.nodes.filter(n => n.id === 'eye_l' || n.id === 'eye_r');
+  const eyeImages = new Map();
+  const face = document.createElement('canvas');
+  face.width = spec.crop.width;
+  face.height = spec.crop.height;
+  const faceCtx = face.getContext('2d');
+  faceCtx.translate(-x, -y);
+  function saveEye(ctx, image, node) { eyeImages.set(node.id, image); }
+  rig.draw(faceCtx, {}, {eye_l: saveEye, eye_r: saveEye});
+  let leftLid = 0, rightLid = 0;
+  const painters = {
+    moustache: hair.draw, mouth: paintMouth,
+    eye_l: (ctx, image, node) => paintEyelid(ctx, image, node, leftLid),
+    eye_r: (ctx, image, node) => paintEyelid(ctx, image, node, rightLid)
+  };
+  function draw(seconds,{level=demoLevel(seconds),body=true,whiskers=true,layer='scene',blinkAt=1.43}={}){
+    const v=Number.isFinite(level)?clamp(level):0;
+    const age = Number.isFinite(blinkAt) ? seconds - blinkAt : -1;
+    leftLid = eyelidAt(age);
+    rightLid = eyelidAt(age, true);
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    if(layer==='scene')ctx.drawImage(bg,0,0);
+    if(v===0){
+      ctx.drawImage(layer==='scene'?neutralPatch:neutral,x,y);
+      for (const eye of eyes) {
+        const closed = eye.id === 'eye_l' ? leftLid : rightLid;
+        if (!closed) continue;
+        ctx.drawImage(face, eye.x-x, eye.y-y, eye.width, eye.height,
+                      eye.x, eye.y, eye.width, eye.height);
+        paintEyelid(ctx, eyeImages.get(eye.id), eye, closed);
+      }
+      return;
+    }
+    const t=seconds, phase=t*tau;
+    // Alternating accents bend one tip up as the other hesitates, with short irregular flutters.
+    const cadence=phase*3.34+.87*Math.sin(phase*.96);
+    const left=v*(-.24+.66*Math.sin(cadence)+.26*Math.sin(phase*6.35+.3));
+    const right=v*(-.22+.69*Math.sin(cadence+2.04)+.24*Math.sin(phase*5.73-1.1));
+    const jaw=v*(.77+.23*Math.sin(cadence-.60));
+    opening=clamp((jaw-.12)/.70);
+    hair.set(whiskers?left:0,whiskers?right:0,whiskers?jaw:0);
+    const weight=body?v:0;
+    const lean=weight*(1.52*Math.sin(phase*.84-.6)+.45*Math.sin(phase*1.73+.18));
+    const nod=weight*(.66+.46*Math.sin(cadence-.25));
+    const px=nativeToScene;
+    const pose={
+      upper_body:{rotation:lean,y:px*weight*(1.4-2.2*Math.sin(phase*1.47-.44))},
+      head_rig:{rotation:-.32*lean-.55*nod,y:px*2.6*nod},
+      arm_l:{rotation:-.62*lean+.56*nod},arm_r:{rotation:-.38*lean-.77*nod},
+      mouth:{x:px*v*1.7*Math.sin(cadence),y:px*jaw*13,scaleX:1-.17*jaw,scaleY:1+.36*jaw},
+      lower_lip:{y:px*jaw*11,x:px*v*Math.sin(cadence+.3)},
+      brow_l:{y:-px*4.1*jaw,rotation:v*1.48*Math.sin(cadence*.46)},
+      brow_r:{y:-px*2.2*jaw,rotation:-v*1.7*Math.sin(cadence*.44+.7)}
+    };
+    rig.draw(ctx,pose,painters);
+  }
+  draw(0);
+  function drawBlink(seconds, {layer='scene'}={}) {
+    draw(seconds, {level:0, blinkAt:0, layer});
+  }
+  return {draw,drawBlink,width:canvas.width,height:canvas.height,duration};
+}
+
+(async()=>{
+ const rig=await createActorSpeech(document.querySelector('canvas'),{spec:initialSpec});
+ const shake=document.querySelector('#shake'),lines=document.querySelector('#lines');
+ let id=0,start=0,t=0, audio=null, buffer=null, source=null, meter=null, generation=0;
+ const button=document.querySelector('button'),status=document.querySelector('#err');
+ function stop(){
+   cancelAnimationFrame(id);
+   if(source){source.onended=null;source.stop();source.disconnect();source=null;}
+   if(meter){meter.disconnect();meter=null;}
+ }
+ let level, blinkFrame=0;
+ let manualBlink=null;
+ function blinkAge(){return (performance.now()-manualBlink)/1000;}
+ function blinkOnce(){
+   manualBlink=performance.now();
+   cancelAnimationFrame(blinkFrame);
+   function refresh(){
+     paint();
+     if(blinkAge() < blinkDuration)blinkFrame=requestAnimationFrame(refresh);
+     else {manualBlink=null;paint();}
+   }
+   refresh();
+ }
+ document.querySelector('#blink').onclick=blinkOnce;
+ function paint(){
+   const blinkAt=manualBlink===null ? 1.43 : t-blinkAge();
+   rig.draw(t,{level,body:shake.checked,whiskers:lines.checked,blinkAt});
+ }
+ function play(){
+   stop();t=0;level=undefined;
+   if(buffer){
+     audio.resume().catch(err=>status.textContent=err.message);
+     source=audio.createBufferSource();source.buffer=buffer;meter=audio.createAnalyser();
+     source.connect(meter);meter.connect(audio.destination);
+     const read=createSpeechMeter(meter);start=audio.currentTime;
+     source.onended=()=>{cancelAnimationFrame(id);source.disconnect();source=null;meter.disconnect();meter=null;level=0;paint();};
+     source.start();
+     function tickAudio(){t=audio.currentTime-start;level=read();paint();id=requestAnimationFrame(tickAudio);}
+     tickAudio();
+   }else{
+     start=performance.now();
+     function tick(now){t=Math.min(duration,Math.max(0,(now-start)/1000));paint();if(t<duration)id=requestAnimationFrame(tick);}
+     tick(start);
+   }
+ }
+ button.onclick=play;
+ document.querySelector('#voicefile').addEventListener('change',async ev=>{
+   const file=ev.target.files[0];if(!file)return;
+   const request=++generation;
+   try {
+     audio??=new AudioContext();await audio.resume();
+     const result=await audio.decodeAudioData(await file.arrayBuffer());
+     if(request!==generation)return;
+     buffer=result;button.textContent='重播配音';status.textContent=file.name;play();
+   }catch(err){if(request===generation)status.textContent='这段音频暂时无法读取，请换一个音频文件。';}
+   finally{ev.target.value='';}
+ });
+ for(const input of [shake,lines])input.oninput=()=>{if(!buffer&&t>=duration)play();else paint();};
+ document.body.dataset.ready='true';play();
+})().catch(err=>{document.querySelector('#err').textContent=err.message});
+</script></html>

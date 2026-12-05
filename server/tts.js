@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { access, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { access, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -79,6 +79,25 @@ async function renderResidentVox(port, text, signal) {
   }
 }
 
+async function renderMacVoice(closed, text, signal) {
+  const temp = await mkdtemp(path.join(tmpdir(), 'debt-system-voice-'));
+  try {
+    const input = path.join(temp, 'line.txt');
+    const output = path.join(temp, 'reply.wav');
+    await writeFile(input, text, { mode: 0o600, signal });
+    await run('/usr/bin/say', [
+      '-v', 'Daniel', '-r', closed ? '158' : '180',
+      '--file-format=WAVE', '--data-format=LEI16@22050', '-f', input, '-o', output
+    ], { signal, timeout: 5000 });
+    return await readFile(output);
+  } catch (error) {
+    if (signal?.aborted) throw signal.reason;
+    throw new VoiceError(503, 'The system English voice is unavailable.');
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+}
+
 async function renderCli(closed, text, signal) {
   const cwd = path.join(runtime, closed ? 'pocket' : 'vox');
   const exe = path.join(cwd, (closed ? 'pocket-tts' : 'audiocpp_cli') + extension);
@@ -87,6 +106,7 @@ async function renderCli(closed, text, signal) {
   try {
     await Promise.all([exe, ...files.map(file => path.resolve(cwd, file))].map(file => access(file)));
   } catch {
+    if (process.platform === 'darwin') return renderMacVoice(closed, text, signal);
     throw new VoiceError(503, 'Voice files are missing. Run the voice setup in the project folder.');
   }
   const temp = await mkdtemp(path.join(tmpdir(), 'debt-voice-'));

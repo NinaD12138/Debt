@@ -1,0 +1,80 @@
+{
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "actorCrop": {
+    "x": 816,
+    "y": 350,
+    "width": 392,
+    "height": 620
+  },
+  "layers": [
+    {
+      "id": "actor_base",
+      "src": "layers/actor_base.png",
+      "x": 853,
+      "y": 384
+    },
+    {
+      "id": "flush",
+      "src": "layers/flush.png",
+      "x": 878,
+      "y": 397
+    },
+    {
+      "id": "creases",
+      "src": "layers/creases.png",
+      "x": 917,
+      "y": 431
+    },
+    {
+      "id": "eye_l",
+      "src": "layers/eye_l.png",
+      "x": 900,
+      "y": 532
+    },
+    {
+      "id": "eye_r",
+      "src": "layers/eye_r.png",
+      "x": 1040,
+      "y": 515
+    },
+    {
+      "id": "brow_l",
+      "src": "layers/brow_l.png",
+      "x": 915,
+      "y": 507
+    },
+    {
+      "id": "brow_r",
+      "src": "layers/brow_r.png",
+      "x": 1028,
+      "y": 490
+    },
+    {
+      "id": "lower_lip",
+      "src": "layers/lower_lip.png",
+      "x": 994,
+      "y": 715
+    },
+    {
+      "id": "mouth",
+      "src": "layers/mouth.png",
+      "x": 956,
+      "y": 670
+    },
+    {
+      "id": "moustache",
+      "src": "layers/moustache.png",
+      "x": 920,
+      "y": 607
+    },
+    {
+      "id": "nose",
+      "src": "layers/nose.png",
+      "x": 951,
+      "y": 586
+    }
+  ]
+}

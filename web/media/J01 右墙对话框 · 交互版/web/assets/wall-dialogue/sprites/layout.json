@@ -1,0 +1,138 @@
+{
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "origin": "top-left",
+  "layers": [
+    {
+      "id": "board",
+      "file": "board.png",
+      "x": 1339,
+      "y": 158,
+      "width": 571,
+      "height": 794
+    },
+    {
+      "id": "header",
+      "file": "header.png",
+      "x": 1392,
+      "y": 184,
+      "width": 442,
+      "height": 39
+    },
+    {
+      "id": "npc-label",
+      "file": "npc-label.png",
+      "x": 1433,
+      "y": 268,
+      "width": 71,
+      "height": 12
+    },
+    {
+      "id": "npc-bubble",
+      "file": "npc-bubble.png",
+      "x": 1421,
+      "y": 287,
+      "width": 196,
+      "height": 62
+    },
+    {
+      "id": "npc-text",
+      "file": "npc-text.png",
+      "x": 1449,
+      "y": 304,
+      "width": 147,
+      "height": 22
+    },
+    {
+      "id": "player-label",
+      "file": "player-label.png",
+      "x": 1812,
+      "y": 364,
+      "width": 31,
+      "height": 12
+    },
+    {
+      "id": "player-bubble",
+      "file": "player-bubble.png",
+      "x": 1609,
+      "y": 383,
+      "width": 247,
+      "height": 61
+    },
+    {
+      "id": "player-text",
+      "file": "player-text.png",
+      "x": 1629,
+      "y": 400,
+      "width": 201,
+      "height": 22
+    },
+    {
+      "id": "npc-long-label",
+      "file": "npc-long-label.png",
+      "x": 1433,
+      "y": 460,
+      "width": 71,
+      "height": 12
+    },
+    {
+      "id": "npc-long-bubble",
+      "file": "npc-long-bubble.png",
+      "x": 1421,
+      "y": 479,
+      "width": 358,
+      "height": 61
+    },
+    {
+      "id": "npc-long-text",
+      "file": "npc-long-text.png",
+      "x": 1448,
+      "y": 496,
+      "width": 310,
+      "height": 28
+    },
+    {
+      "id": "input-bar",
+      "file": "input-bar.png",
+      "x": 1371,
+      "y": 823,
+      "width": 481,
+      "height": 69
+    },
+    {
+      "id": "placeholder",
+      "file": "placeholder.png",
+      "x": 1384,
+      "y": 852,
+      "width": 150,
+      "height": 27
+    },
+    {
+      "id": "microphone",
+      "file": "microphone.png",
+      "x": 1732,
+      "y": 838,
+      "width": 33,
+      "height": 52
+    },
+    {
+      "id": "send",
+      "file": "send.png",
+      "x": 1788,
+      "y": 836,
+      "width": 64,
+      "height": 59
+    }
+  ],
+  "emptyPanel": {
+    "id": "empty-panel",
+    "file": "empty-panel.png",
+    "x": 1339,
+    "y": 158,
+    "width": 571,
+    "height": 794
+  },
+  "editorNote": "The sample text layers may be replaced with live game text."
+}

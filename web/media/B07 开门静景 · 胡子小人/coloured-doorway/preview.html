@@ -1,0 +1,133 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3-07 开门后的场景</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f2efe4;color:#312d24;font:15px/1.4 system-ui,sans-serif}main{max-width:1260px;margin:22px auto;padding:0 18px}h1{font-size:21px;margin:0 0 12px}canvas{display:block;width:100%;height:auto;border:1px solid #b6a98d;border-radius:6px;background:#dfc791}.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:14px}label{display:flex;gap:6px;align-items:center}input{accent-color:#677749;max-width:100%}button,select{padding:5px 10px;font:inherit;color:inherit;background:#fcfaf2;border:1px solid #b6ad99;border-radius:4px}output{width:32px;font-variant-numeric:tabular-nums}small{color:#6d6151}#error{color:#993d24}</style>
+<main><h1>3-07 · 木门打开后</h1><canvas width="1920" height="1080" aria-label="木门打开，胡子小人站在屋内"></canvas><div class="bar"><button id="play" type="button">重播开门</button><label>开门角度 <input id="angle" type="range" min="0" max="82" step="1" value="82"><output id="deg">82°</output></label><label><input id="visitor" type="checkbox" checked>胡子小人</label><label>嘴型<select id="mouth"><option value="open">张嘴</option><option value="closed">闭嘴</option></select></label></div><p id="error" role="status"></p></main>
+<script>const spec={"id": "apartment_hall_open", "canvas": {"width": 1920, "height": 1080}, "nodes": [{"id": "opening", "type": "sprite", "parent": null, "src": "layers/opening.png", "x": 671, "y": 115, "width": 579, "height": 872, "pivot": [960.44, 550.97], "anchor": [289.44, 435.97], "visible": true}, {"id": "living_room", "type": "sprite", "parent": null, "src": "layers/living_room.png", "x": 671, "y": 115, "width": 579, "height": 872, "pivot": [960.5, 551.0], "anchor": [289.5, 436.0], "visible": true}, {"id": "tv_console", "type": "sprite", "parent": null, "src": "layers/tv_console.png", "x": 733, "y": 365, "width": 364, "height": 266, "pivot": [915.0, 498.0], "anchor": [182.0, 133.0], "visible": true}, {"id": "armchair", "type": "sprite", "parent": null, "src": "layers/armchair.png", "x": 1005, "y": 432, "width": 245, "height": 325, "pivot": [1127.5, 594.5], "anchor": [122.5, 162.5], "visible": true}, {"id": "doorway_reveal", "type": "sprite", "parent": null, "src": "layers/doorway_reveal.png", "x": 671, "y": 115, "width": 579, "height": 872, "pivot": [960.5, 551.0], "anchor": [289.5, 436.0], "visible": true}, {"id": "visitor", "type": "group", "parent": null, "pivot": [1013, 950]}, {"id": "foot_shadow", "type": "sprite", "parent": "visitor", "src": "layers/foot_shadow.png", "x": 816, "y": 931, "width": 394, "height": 35, "pivot": [1013, 950], "anchor": [197, 19], "visible": true}, {"id": "actor_body_rig", "type": "group", "parent": "visitor", "pivot": [1013.48, 869.67]}, {"id": "actor_leg_l", "type": "sprite", "parent": "actor_body_rig", "src": "layers/actor_leg_l.png", "x": 879, "y": 859, "width": 99, "height": 89, "pivot": [963.76, 871.09], "anchor": [84.76, 12.09], "visible": true}, {"id": "actor_leg_r", "type": "sprite", "parent": "actor_body_rig", "src": "layers/actor_leg_r.png", "x": 1051, "y": 859, "width": 99, "height": 91, "pivot": [1063.9, 871.09], "anchor": [12.9, 12.09], "visible": true}, {"id": "actor_arm_l", "type": "sprite", "parent": "actor_body_rig", "src": "layers/actor_arm_l.png", "x": 857, "y": 740, "width": 122, "height": 112, "pivot": [970.86, 748.29], "anchor": [113.86, 8.29], "visible": true}, {"id": "actor_torso", "type": "sprite", "parent": "actor_body_rig", "src": "layers/actor_torso.png", "x": 940, "y": 708, "width": 153, "height": 182, "pivot": [1011.34, 832.05], "anchor": [71.34, 124.05], "visible": true}, {"id": "actor_arm_r", "type": "sprite", "parent": "actor_body_rig", "src": "layers/actor_arm_r.png", "x": 1056, "y": 728, "width": 81, "height": 105, "pivot": [1061.77, 737.65], "anchor": [5.77, 9.65], "visible": true}, {"id": "actor_collar", "type": "sprite", "parent": "actor_body_rig", "src": "layers/actor_collar.png", "x": 974, "y": 734, "width": 79, "height": 42, "pivot": [1013.42, 755.29], "anchor": [39.42, 21.29], "visible": true}, {"id": "actor_head_rig", "type": "group", "parent": "actor_body_rig", "pivot": [1012.76, 733.39]}, {"id": "actor_head", "type": "sprite", "parent": "actor_head_rig", "src": "layers/actor_head.png", "x": 853, "y": 384, "width": 323, "height": 366, "pivot": [1012.76, 733.39], "anchor": [159.76, 349.39], "visible": true}, {"id": "actor_brow_l", "type": "sprite", "parent": "actor_head_rig", "src": "layers/actor_brow_l.png", "x": 908, "y": 494, "width": 65, "height": 38, "pivot": [940.17, 513.21], "anchor": [32.17, 19.21], "visible": true}, {"id": "actor_brow_r", "type": "sprite", "parent": "actor_head_rig", "src": "layers/actor_brow_r.png", "x": 1041, "y": 470, "width": 56, "height": 47, "pivot": [1068.99, 493.22], "anchor": [27.99, 23.22], "visible": true}, {"id": "actor_eye_l", "type": "sprite", "parent": "actor_head_rig", "src": "layers/actor_eye_l.png", "x": 900, "y": 532, "width": 68, "height": 53, "pivot": [934.27, 558.05], "anchor": [34.27, 26.05], "visible": true}, {"id": "actor_eye_r", "type": "sprite", "parent": "actor_head_rig", "src": "layers/actor_eye_r.png", "x": 1040, "y": 515, "width": 75, "height": 60, "pivot": [1077.83, 545.0], "anchor": [37.83, 30.0], "visible": true}, {"id": "actor_lower_lip", "type": "sprite", "parent": "actor_head_rig", "src": "layers/actor_lower_lip.png", "x": 986, "y": 714, "width": 55, "height": 18, "pivot": [1013.84, 722.66], "anchor": [27.84, 8.66], "visible": true}, {"id": "actor_mouth", "type": "sprite", "parent": "actor_head_rig", "src": "layers/actor_mouth.png", "x": 971, "y": 673, "width": 79, "height": 33, "pivot": [1010.47, 689.4], "anchor": [39.47, 16.4], "visible": true}, {"id": "actor_moustache", "type": "sprite", "parent": "actor_head_rig", "src": "layers/actor_moustache.png", "x": 929, "y": 612, "width": 167, "height": 92, "pivot": [1012.37, 657.62], "anchor": [83.37, 45.62], "visible": true}, {"id": "actor_nose", "type": "sprite", "parent": "actor_head_rig", "src": "layers/actor_nose.png", "x": 953, "y": 588, "width": 111, "height": 62, "pivot": [1008.79, 618.67], "anchor": [55.79, 30.67], "visible": true}, {"id": "hall_wall", "type": "sprite", "parent": null, "src": "layers/hall_wall.png", "x": 0, "y": 0, "width": 1920, "height": 1069, "pivot": [0, 0], "anchor": [0, 0], "visible": true}, {"id": "terrazzo_floor", "type": "sprite", "parent": null, "src": "layers/terrazzo_floor.png", "x": 0, "y": 971, "width": 1920, "height": 109, "pivot": [0, 0], "anchor": [0, -971], "visible": true}, {"id": "wall_notices", "type": "sprite", "parent": null, "src": "layers/wall_notices.png", "visible": true, "x": 1589, "y": 351, "width": 191, "height": 226, "pivot": [1684.5, 464.0], "anchor": [95.5, 113.0]}, {"id": "vent_blocks", "type": "sprite", "parent": null, "src": "layers/vent_blocks.png", "x": 746, "y": 14, "width": 435, "height": 85, "pivot": [963.39, 56.11], "anchor": [217.39, 42.11], "visible": true}, {"id": "louvre_window", "type": "sprite", "parent": null, "src": "layers/louvre_window.png", "x": 321, "y": 213, "width": 302, "height": 399, "pivot": [472.0, 414.0], "anchor": [151.0, 201.0], "visible": true}, {"id": "doorbell_conduit", "type": "sprite", "parent": null, "src": "layers/doorbell_conduit.png", "x": 1284, "y": 0, "width": 100, "height": 564, "pivot": [1334.22, 281.81], "anchor": [50.22, 281.81], "visible": true}, {"id": "unit_number", "type": "sprite", "parent": null, "src": "layers/unit_number.png", "x": 1268, "y": 431, "width": 82, "height": 32, "pivot": [1308.91, 447.19], "anchor": [40.91, 16.19], "visible": true}, {"id": "door_rig", "type": "group", "parent": null, "pivot": [696.79, 598.25]}, {"id": "leaf_rig", "type": "group", "parent": "door_rig", "pivot": [696.79, 598.25]}, {"id": "leaf_edge", "type": "sprite", "parent": "leaf_rig", "src": "layers/leaf_edge.png", "x": 689, "y": 184, "width": 145, "height": 794, "pivot": [696.79, 598.25], "anchor": [7.79, 414.25], "visible": true}, {"id": "leaf", "type": "sprite", "parent": "leaf_rig", "src": "layers/leaf.png", "x": 688, "y": 187, "width": 136, "height": 789, "pivot": [696.79, 598.25], "anchor": [8.79, 411.25], "visible": true}, {"id": "grain_upper", "type": "sprite", "parent": "leaf_rig", "src": "layers/grain_upper.png", "x": 716, "y": 332, "width": 13, "height": 157, "pivot": [721.89, 408.35], "anchor": [5.89, 76.35], "visible": true}, {"id": "grain_lower", "type": "sprite", "parent": "leaf_rig", "src": "layers/grain_lower.png", "x": 756, "y": 707, "width": 10, "height": 116, "pivot": [759.73, 768.44], "anchor": [3.73, 61.44], "visible": true}, {"id": "knob", "type": "sprite", "parent": "leaf_rig", "src": "layers/knob.png", "x": 798, "y": 555, "width": 14, "height": 59, "pivot": [804.52, 584.45], "anchor": [6.52, 29.45], "visible": true}, {"id": "doormat", "type": "sprite", "parent": null, "src": "layers/doormat.png", "x": 752, "y": 994, "width": 407, "height": 69, "pivot": [955.38, 1028.53], "anchor": [203.38, 34.53], "visible": true}, {"id": "slipper_l", "type": "sprite", "parent": null, "src": "layers/slipper_l.png", "x": 1207, "y": 996, "width": 38, "height": 70, "pivot": [1225.8, 1031.48], "anchor": [18.8, 35.48], "visible": true}, {"id": "slipper_r", "type": "sprite", "parent": null, "src": "layers/slipper_r.png", "x": 1246, "y": 999, "width": 43, "height": 67, "pivot": [1267.56, 1032.75], "anchor": [21.56, 33.75], "visible": true}], "doorAnimation": {"closed": "img/closed.png", "source": "img/door-source.png", "sourceBounds": [670, 113, 581, 875], "hinge": [696.79, 598.25], "vanishingPoint": [960, 525], "cameraDistance": 1500, "thickness": 10, "openAngle": 82, "aperture": {"src": "layers/opening.png", "x": 671, "y": 115}}};
+async function createRig(spec, baseURL) {
+  const images = new Map();
+  await Promise.all(spec.nodes.filter(node => node.type === 'sprite').map(async node => {
+    const image = new Image();
+    image.src = new URL(node.src, baseURL).href;
+    await image.decode();
+    images.set(node.id, image);
+  }));
+
+  return {
+    width: spec.canvas.width,
+    height: spec.canvas.height,
+    nodes: spec.nodes,
+    // The caller controls clearing and the outer scale. All pose entries are optional.
+    draw(ctx, pose = {}) {
+      const evaluated = new Map();
+      for (const node of spec.nodes) {
+        const parent = evaluated.get(node.parent);
+        const state = pose[node.id] ?? {};
+        const visible = (parent?.visible ?? true) && (state.visible ?? node.visible ?? true);
+        const matrix = parent ? DOMMatrix.fromMatrix(parent.matrix) : new DOMMatrix();
+        const [px, py] = node.pivot;
+        matrix.translateSelf(px + (state.x ?? 0), py + (state.y ?? 0));
+        matrix.rotateSelf(state.rotation ?? 0);
+        matrix.scaleSelf(state.scaleX ?? 1, state.scaleY ?? 1);
+        matrix.translateSelf(-px, -py);
+        evaluated.set(node.id, { matrix, visible });
+        if (!visible || node.type !== 'sprite') continue;
+        ctx.save();
+        ctx.transform(matrix.a, matrix.b, matrix.c, matrix.d, matrix.e, matrix.f);
+        ctx.drawImage(images.get(node.id), node.x, node.y);
+        ctx.restore();
+      }
+    }
+  };
+}
+
+async function createEntry(spec, baseURL, makeRig) {
+  const config = spec.doorAnimation;
+  const getImage = async path => {
+    const image = new Image();
+    image.src = new URL(path, baseURL).href;
+    await image.decode();
+    return image;
+  };
+  const [rig, closed, face, aperture] = await Promise.all([
+    makeRig(spec, baseURL), getImage(config.closed), getImage(config.source),
+    getImage(config.aperture.src)
+  ]);
+  const canvas = (width, height) => {
+    const value = document.createElement('canvas');
+    value.width = width; value.height = height;
+    return value;
+  };
+  const [x0, y0, w, h] = config.sourceBounds;
+  const [hingeX] = config.hinge;
+  const [vx, vy] = config.vanishingPoint;
+  const panel = canvas(w,h), slab = canvas(w,h), edge = canvas(w,h);
+  const pc = panel.getContext('2d'), sc = slab.getContext('2d'), ec = edge.getContext('2d');
+  const back = canvas(rig.width, rig.height), bc = back.getContext('2d');
+  let cacheKey = '';
+  function project(angle) {
+    const radians = angle * Math.PI / 180;
+    const cosine = Math.cos(radians), depth = Math.sin(radians) / config.cameraDistance;
+    const toScreen = u => (hingeX + u*cosine + vx*u*depth)/(1+u*depth);
+    const toLocal = x => (x-hingeX)/(cosine+(vx-x)*depth);
+    const left = Math.max(x0,Math.floor(toScreen(x0-hingeX)));
+    const right = Math.min(x0+w,Math.ceil(toScreen(x0+w-hingeX)));
+    pc.clearRect(0,0,w,h);
+    for (let x=left;x<right;x++) {
+      const a=Math.max(x0,hingeX+toLocal(x));
+      const b=Math.min(x0+w,hingeX+toLocal(x+1));
+      if (b<=a) continue;
+      const z=toLocal(x+.5)*depth;
+      const top=(y0+vy*z)/(1+z);
+      pc.drawImage(face,a,y0,b-a,h,x-x0,top-y0,1,h/(1+z));
+    }
+    pc.globalCompositeOperation='source-atop';
+    pc.fillStyle='rgba(0,0,0,'+(.22*Math.sin(radians))+')';pc.fillRect(0,0,w,h);
+    pc.globalCompositeOperation='source-over';
+    ec.clearRect(0,0,w,h);ec.drawImage(panel,0,0);
+    ec.globalCompositeOperation='source-in';ec.fillStyle='#5b351c';ec.fillRect(0,0,w,h);
+    ec.globalCompositeOperation='source-over';
+    sc.clearRect(0,0,w,h);
+    const thickness=Math.round(config.thickness*Math.sin(radians));
+    for(let d=thickness;d>=1;d--) sc.drawImage(edge,d,0);
+    sc.drawImage(panel,0,0);
+    sc.globalCompositeOperation='destination-in';
+    sc.drawImage(aperture,config.aperture.x-x0,config.aperture.y-y0);
+    sc.globalCompositeOperation='source-over';
+  }
+  return {
+    width:rig.width, height:rig.height, maxAngle:config.openAngle,
+    draw(ctx, { angle=config.openAngle, visitor=true, mouth='open' } = {}) {
+      ctx.clearRect(0,0,rig.width,rig.height);
+      angle=Math.max(0,Math.min(config.openAngle,angle));
+      if(angle===0){ ctx.drawImage(closed,0,0); return; }
+      const pose = {
+        visitor: { visible: visitor },
+        actor_mouth: { visible: mouth !== 'closed' },
+        actor_lower_lip: { y: mouth === 'closed' ? -5 : 0 }
+      };
+      if(angle===config.openAngle){ rig.draw(ctx,pose); return; }
+      const nextKey=visitor+'|'+mouth;
+      if(cacheKey!==nextKey){
+        bc.clearRect(0,0,rig.width,rig.height);rig.draw(bc,{...pose,leaf_rig:{visible:false}});
+        cacheKey=nextKey;
+      }
+      ctx.drawImage(back,0,0);project(angle);ctx.drawImage(slab,x0,y0);
+    }
+  };
+}
+
+(async()=>{
+ const scene=await createEntry(spec,location.href,createRig);
+ const $=s=>document.querySelector(s), ctx=$('canvas').getContext('2d');
+ const angle=$('#angle');let playback=0;
+ function draw(){scene.draw(ctx,{angle:+angle.value,visitor:$('#visitor').checked,mouth:$('#mouth').value});$('#deg').textContent=angle.value+'°';}
+ document.addEventListener('input',()=>{cancelAnimationFrame(playback);draw()});
+ $('#play').addEventListener('click',()=>{
+  cancelAnimationFrame(playback);let start=performance.now();angle.value=0;draw();
+  function frame(now){let t=Math.max(0,Math.min(1,(now-start-150)/1150));
+   angle.value=Math.round(scene.maxAngle*t*t*(3-2*t));draw();
+   if(t<1)playback=requestAnimationFrame(frame);
+  }playback=requestAnimationFrame(frame);
+ });
+ draw();document.body.dataset.ready='true';
+})().catch(e=>{document.querySelector('#error').textContent='请解压后打开预览。';console.error(e)});
+</script></html>

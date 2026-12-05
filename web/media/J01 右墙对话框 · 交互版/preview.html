@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>3-07 · 上门流程与聊天框</title>
+<link rel="stylesheet" href="web/wall-dialogue.css">
+<link rel="stylesheet" href="web/visit.css?v=49">
+</head>
+<body>
+<header class="bar" aria-label="流程预览控制">
+  <strong>3-07</strong>
+  <label><span>当前场景</span><select aria-label="当前场景" id="scene"></select></label>
+  <div class="playback"><button id="play" type="button">播放</button><button id="sound" type="button" aria-pressed="false">开启声音</button></div>
+</header>
+<main class="screen" id="screen" aria-label="游戏画面与聊天">
+  <video id="film" muted playsinline preload="auto" aria-label="当前场景动画"></video>
+  <p id="error" role="status" hidden></p>
+</main>
+<script src="web/wall-dialogue.js?v=49"></script>
+<script src="web/visit-media.js?v=49"></script>
+<script src="web/visit-player.js?v=49"></script>
+</body>
+</html>
