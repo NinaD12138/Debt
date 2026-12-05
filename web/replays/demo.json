@@ -1,0 +1,111 @@
+{
+ "source": "ai",
+ "npc": "3-07",
+ "note": "Win route: talk your way in (trust 65 opens the door), then press until fear passes 85 → paid",
+ "turns": [
+  {
+   "text": "Hi, building management. Water's leaking from your unit into the one below.",
+   "score": 30,
+   "line": "A leak? Hang on... let me check the kitchen. Which management guy are you?",
+   "emotion": "suspicious",
+   "events": [],
+   "ending": null,
+   "void": false,
+   "state": {
+    "stage": 1,
+    "turn": 1,
+    "stageTurn": 1,
+    "trust": 30,
+    "fear": 0,
+    "ending": null
+   }
+  },
+  {
+   "text": "I'm Lee, the new guy. 2-07's ceiling is soaked. I just need a quick look at your pipes.",
+   "score": 35,
+   "line": "Fine. Give me a sec.",
+   "emotion": "calm",
+   "events": [
+    "door_open"
+   ],
+   "ending": null,
+   "void": false,
+   "state": {
+    "stage": 2,
+    "turn": 2,
+    "stageTurn": 0,
+    "trust": 65,
+    "fear": 0,
+    "ending": null
+   }
+  },
+  {
+   "text": "Mr. Wang. Eighty thousand, due today. I need an answer.",
+   "score": 25,
+   "line": "You're... a debt collector? I never said I wouldn't pay!",
+   "emotion": "angry",
+   "events": [],
+   "ending": null,
+   "void": false,
+   "state": {
+    "stage": 2,
+    "turn": 3,
+    "stageTurn": 1,
+    "trust": 65,
+    "fear": 25,
+    "ending": null
+   }
+  },
+  {
+   "text": "Your neighbors are already asking why people keep knocking on your door.",
+   "score": 25,
+   "line": "Keep your voice down... please.",
+   "emotion": "scared",
+   "events": [],
+   "ending": null,
+   "void": false,
+   "state": {
+    "stage": 2,
+    "turn": 4,
+    "stageTurn": 2,
+    "trust": 65,
+    "fear": 50,
+    "ending": null
+   }
+  },
+  {
+   "text": "Does your wife know about this yet? Friday is the deadline.",
+   "score": 20,
+   "line": "Don't... don't tell her...",
+   "emotion": "scared",
+   "events": [],
+   "ending": null,
+   "void": false,
+   "state": {
+    "stage": 2,
+    "turn": 5,
+    "stageTurn": 3,
+    "trust": 65,
+    "fear": 70,
+    "ending": null
+   }
+  },
+  {
+   "text": "Look, I don't want to make this hard for you. Twenty thousand now, the rest in installments.",
+   "score": 20,
+   "line": "Twenty... okay. I'll transfer it today.",
+   "emotion": "calm",
+   "events": [],
+   "ending": "paid",
+   "void": false,
+   "state": {
+    "stage": 2,
+    "turn": 6,
+    "stageTurn": 4,
+    "trust": 65,
+    "fear": 90,
+    "ending": "paid"
+   }
+  }
+ ]
+}

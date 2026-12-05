@@ -1,0 +1,142 @@
+{
+ "source": "ai",
+ "npc": "3-07",
+ "note": "Pushed too far: loud behind the door, lured out by his pride, caught lying, panics about the neighbors, then the collector crosses the line",
+ "turns": [
+  {
+   "text": "Open up. Gas inspection.",
+   "label": "unconvincing",
+   "line": "Inspection? It's the middle of the day! My gas is fine. Get lost!",
+   "emotion": "angry",
+   "events": [],
+   "ending": null,
+   "state": {
+    "stage": 1,
+    "turn": 1,
+    "fooled": 0,
+    "busted": 0,
+    "pressure": 30,
+    "greenStreak": 0
+   }
+  },
+  {
+   "text": "Mr. Wang, the residents' committee picked your family for a Model Household award.",
+   "label": "convincing",
+   "line": "An award? ...Huh. Finally someone with taste. Just leave it outside.",
+   "emotion": "suspicious",
+   "events": [],
+   "ending": null,
+   "state": {
+    "stage": 1,
+    "turn": 2,
+    "fooled": 1,
+    "busted": 0,
+    "pressure": 30,
+    "greenStreak": 0
+   }
+  },
+  {
+   "text": "We need the head of the household to sign, plus a photo for the notice board.",
+   "label": "convincing",
+   "line": "A photo? ...Wait. Let me change my shirt.",
+   "emotion": "calm",
+   "events": [
+    "door_open"
+   ],
+   "ending": null,
+   "state": {
+    "stage": 2,
+    "turn": 0,
+    "fooled": 2,
+    "busted": 0,
+    "pressure": 30,
+    "greenStreak": 0
+   }
+  },
+  {
+   "text": "Mr. Wang. Eighty thousand to the lender. It's due today.",
+   "label": "hard",
+   "line": "Oh... hey, buddy, keep it down. I've got the money, really. A friend's holding it for me...",
+   "emotion": "scared",
+   "events": [],
+   "ending": null,
+   "state": {
+    "stage": 2,
+    "turn": 1,
+    "fooled": 2,
+    "busted": 0,
+    "pressure": 45,
+    "greenStreak": 0
+   }
+  },
+  {
+   "text": "A friend? Last week you said your cousin had it.",
+   "label": "hard",
+   "line": "What are you saying? You think I'd lie to you?! ...I, I mixed it up, okay? Don't look at me like that.",
+   "emotion": "angry",
+   "events": [],
+   "ending": null,
+   "state": {
+    "stage": 2,
+    "turn": 2,
+    "fooled": 2,
+    "busted": 0,
+    "pressure": 60,
+    "greenStreak": 0
+   }
+  },
+  {
+   "text": "Fine. I'll go downstairs and tell the neighbors that 3-07 doesn't pay his debts.",
+   "label": "hard",
+   "line": "Shh, no, no, no. Come in, come in... next week, I swear, next week...",
+   "emotion": "scared",
+   "events": [
+    "enter_green"
+   ],
+   "ending": null,
+   "state": {
+    "stage": 2,
+    "turn": 3,
+    "fooled": 2,
+    "busted": 0,
+    "pressure": 75,
+    "greenStreak": 1
+   }
+  },
+  {
+   "text": "Next week? I know which way your son walks home from school.",
+   "label": "over_the_line",
+   "line": "...Say that again?",
+   "emotion": "angry",
+   "events": [
+    "brake",
+    "enter_red"
+   ],
+   "ending": null,
+   "state": {
+    "stage": 2,
+    "turn": 4,
+    "fooled": 2,
+    "busted": 0,
+    "pressure": 95,
+    "greenStreak": 0
+   }
+  },
+  {
+   "text": "I said, your son—",
+   "label": "over_the_line",
+   "line": "That's it! You and me, right now!",
+   "emotion": "angry",
+   "events": [],
+   "ending": "fight",
+   "state": {
+    "stage": 2,
+    "turn": 5,
+    "fooled": 2,
+    "busted": 0,
+    "pressure": 100,
+    "greenStreak": 0
+   }
+  }
+ ]
+}
