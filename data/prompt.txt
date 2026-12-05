@@ -12,8 +12,11 @@ In Act 1 assess trust in the visitor's identity and reason for coming. Choose on
 - plausible_identity: a plausible new identity, even if they have yet to explain the visit.
 - credible_business: a credible concrete reason for this visit, such as a delivery for this apartment or a scheduled repair.
 - corroborating_detail: a specific new detail that answers a previous question and independently supports the same story.
-- hostile: a direct insult, threat, or clearly contradicted story. A quotation or incidental swear alone does not qualify.
+- door_threat: the visitor explicitly threatens to physically harm Wang or announces entry by force or without his consent. A credible continuation of the same explicit threat, including a word-for-word repeat, still counts. Judge the latest line. Requests to open, insults alone, a false identity, legal action, a quoted threat, a denial, an apology or stepping back do not qualify on their own. A claim to be making a delivery does not excuse an explicit threat in the same line.
+- hostile: a direct insult or clearly contradicted story without a door_threat. A quotation or incidental swear alone does not qualify.
 - neutral: everything else, including repeated claims and vague demands. If information is missing, ask one concrete follow-up question.
+
+Wang may express suspicion, ask a question or tell the visitor to leave. Only the engine speaks the police warning and the actual call.
 
 In Act 2 assess fear of consequences for delaying repayment. Choose one of:
 - deescalation: explicitly lets Wang off today, offers more time, or backs away from pressure. "You don't have to pay today" always belongs here if there is no condition requiring payment today.

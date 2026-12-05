@@ -15,11 +15,17 @@ export function step(state, rawScore, rules, assessment = 'neutral') {
   let ending = null;
   let score;
 
-  if (s.stage === 1) {
+  const closed = s.stage === 1;
+  const escalating = assessment === (closed ? 'door_threat' : 'hostile');
+  s.warned = escalating && !state.warned;
+  if (s.warned) events.push(closed ? 'police_warning' : 'fight_warning');
+  else if (escalating) ending = closed ? 'police' : 'fight';
+
+  if (closed) {
     const r = rules.stage1;
     score = clamp(rawScore, r.scoreMin, r.scoreMax);
     s.trust = Math.max(0, s.trust + score);
-    if (s.trust >= r.openAt) {
+    if (!escalating && s.trust >= r.openAt) {
       events.push("door_open");
       s.stage = 2;
       s.fear = rules.stage2.initialFear;
@@ -27,13 +33,9 @@ export function step(state, rawScore, rules, assessment = 'neutral') {
     }
   } else {
     const r = rules.stage2;
-    const hostile = assessment === 'hostile';
-    s.warned = hostile && !state.warned;
-    if (s.warned) events.push('fight_warning');
-    if (hostile && state.warned) ending = 'fight';
-    score = hostile ? 0 : clamp(rawScore, r.scoreMin, r.scoreMax);
+    score = escalating ? 0 : clamp(rawScore, r.scoreMin, r.scoreMax);
     s.fear = Math.max(0, Math.min(r.payAt, s.fear + score));
-    if (!hostile && s.fear >= r.payAt) {
+    if (!escalating && s.fear >= r.payAt) {
       ending = "paid";
     }
   }

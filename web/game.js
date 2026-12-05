@@ -35,7 +35,7 @@
     fight:   { win: false, title: "Waking up in hospital", reason: `You kept provoking ${NPC_NAME} after his warning.` },
     kicked:  { win: false, title: "Kicked out",           reason: `You talked in circles until ${NPC_NAME} threw you out.` },
     police:  { win: false, title: "He called the police",
-               reason: { 1: `${NPC_NAME} didn't buy a word of it and called the cops through the door.`,
+               reason: { 1: `${NPC_NAME} called the police when the threats continued outside his door.`,
                          2: `You couldn't scare him. Once ${NPC_NAME} saw you were all talk, he called the cops.` } }
   };
 
@@ -133,7 +133,9 @@
     const value = state[m.key];
     el.meter.dataset.stage = state.stage;
     el.meterLabel.textContent = m.label;
-    $("warning").hidden = state.warned !== true;
+    const warning = $("warning");
+    warning.textContent = state.stage === 1 ? "Police warning" : "Last warning";
+    warning.hidden = state.warned !== true;
     el.meterFill.style.height = pct(value, m.max);
     el.meterNum.textContent = value;
     el.tickLow.style.bottom = pct(m.low, m.max);

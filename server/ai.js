@@ -9,7 +9,7 @@ const template = readFileSync(new URL('../data/prompt.txt', import.meta.url), 'u
 export const DIALOGUE_MODEL = process.env.DIALOGUE_MODEL || 'gpt-6.2-sol';
 const scoreByStage = {
   1: new Map([
-    ['hostile', -10], ['neutral', 0], ['greeting', 2],
+    ['door_threat', -10], ['hostile', -10], ['neutral', 0], ['greeting', 2],
     ['plausible_identity', 10], ['credible_business', 20], ['corroborating_detail', 10]
   ]),
   2: new Map([

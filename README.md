@@ -29,7 +29,7 @@ All automated tests run without API keys. During play, a missing OpenAI key make
 
 Open the home page for a live game. Both acts use the existing turn endpoint and rules. The included asset walkthrough is available at [the media preview](./web/media/J01%20右墙对话框%20·%20交互版/preview.html). The preview has example lines and scene controls and can be opened directly without a key. The animated homepage accepts `?mock=1` and `?replay=replays/demo.json`. Press the backtick outside the composer to inspect or export turns. The incoming compact frontend remains at `/original.html`. Individual previews and source artwork are under `web/media/`. The original handoff instructions describe example payment amounts. In the playable game the receipt only confirms collection.
 
-- Police in either act plays C07. In Act 1, failing to open the door uses the impact and closed-door portion of E05. Being kicked out in Act 2 plays E05 from the beginning. F01 plays the encounter and hospital sequence for the live fight ending.
+- Police plays C07 after a closed-door warning, or when a recording specifies the police ending. In Act 1, failing to open the door uses the impact and closed-door portion of E05. Being kicked out in Act 2 plays E05 from the beginning. F01 plays the encounter and hospital sequence for the live fight ending.
 - An angry payment uses E08. Other paying moods use E07. Both lead to the I01 receipt with the amount and its label hidden.
 - While waiting for a reply, the next draft stays editable. A reply arriving after the 15-second deadline is discarded. On macOS, the system voice fallback uses Daniel through the closed door and the higher-pitched British Flo for the first reply after it opens. A speech engine error uses the subtitle and the supplied speaking animation. Muting sound also selects this subtitle path. A missing dialogue key keeps the original void-turn behavior.
 - The microphone in the playable game uses browser dictation and lets you review the transcript before sending. It requires a supported browser and microphone permission. Standalone audio notes are available in the original J01 preview.
@@ -77,7 +77,7 @@ The closed-door conversation has no turn limit. The model scores each player lin
 
 | Act | Turns | Score per turn | Outcome |
 | --- | --- | --- | --- |
-| Act 1, door closed | Unlimited | Trust, -20 to +40 | Trust starts at 30. A total of 70 or higher opens the door. The conversation continues until trust reaches the threshold. |
+| Act 1, door closed | Unlimited | Trust, -20 to +40 | Trust starts at 30. A total of 70 or higher opens the door. Two consecutive valid threats against Wang or declarations of forced entry trigger the police ending. |
 | Act 2, door open | Unlimited | Fear, -15 to +25 | Fear starts at 40. A total of 85 or higher ends in `paid`. |
 
 The model selects a fixed scoring category. Positive fear scores require a supporting quote from a recent NPC reply. In Act 2, a direct personal insult or explicit threat counts as hostile and scores zero. The first hostile turn triggers E04 and a spoken warning. Another hostile turn immediately afterward triggers F01 (`fight`). Any other valid reply clears the warning, including a greeting or a return to repayment. A void turn preserves it. Explicit de-escalation still lowers fear. All thresholds live in `data/rules.json`.
@@ -92,7 +92,7 @@ The model selects a fixed scoring category. Positive fear scores require a suppo
 
 `turn` counts the whole game. `stageTurn` counts turns in the current act and resets to 0 when the door opens. `history` keeps the last 20 lines.
 
-`warned` records an active face-to-face warning. Older states may omit it.
+`warned` records an active warning for the current act. Behind the door, a `door_threat` costs 10 trust and emits `police_warning`. Another on the next valid turn ends the visit. Other valid replies clear the warning, and a void turn preserves it. Ordinary insults, a discredited cover story and zero trust alone do not trigger a police warning. Older states may omit it.
 
 The response contains `state`, `score`, `line`, `emotion`, `events`, `ending` and `void`. The reply that opens the door is still spoken through the door. Use the stage from the request to play that line, then handle `door_open`.
 
@@ -100,7 +100,7 @@ The response contains `state`, `score`, `line`, `emotion`, `events`, `ending` an
 | --- | --- |
 | Score | An integer within the act's range, or `null` on a void turn |
 | Emotion | `suspicious`, `calm`, `scared`, `angry` |
-| Events | `door_open`, `fight_warning` |
+| Events | `door_open`, `police_warning`, `fight_warning` |
 | Ending | `null`, `police`, `slammed`, `paid`, `kicked`, `fight` |
 | Void | `true` when the turn did not count, otherwise `false` |
 
@@ -122,6 +122,7 @@ Run `node server/rules.test.js` to test the rules alone. Run `npm test` to also 
 | --- | --- |
 | Door opens | A score of 40 on the first turn reaches 70 trust. |
 | `paid` | Open the door, then score 20 and 25 to reach 85 fear. |
+| `police` | Threaten forced entry twice with the door still closed. Wang gives his unit number before C07 starts. |
 | `fight` | Open the door, then directly insult Wang on two consecutive valid turns. |
 
 Act 1 continues regardless of low trust or elapsed turns. Act 2 starts at 40 fear.
