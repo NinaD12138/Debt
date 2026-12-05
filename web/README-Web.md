@@ -55,9 +55,9 @@ The backend README and `data/rules.json` are the source of truth. In short:
 | Act | Turns | Score per turn | Outcome |
 |---|---|---|---|
 | 1, door closed | unlimited | trust -20 to +40 | 70 or higher opens the door |
-| 2, door open | unlimited | fear -15 to +25 | 85 or higher → **paid** |
+| 2, door open | unlimited | fear -15 to +25 | 85 or higher → **paid**. Two consecutive hostile turns → **fight** |
 
-The meter on the right shows trust in Act 1 and fear in Act 2. The green tick is the goal (70 / 85), the white tick in Act 2 marks the police check at 15. These numbers are copied in `METER` in `game.js`; update them if the rules change.
+The meter shows trust in Act 1 and fear in Act 2. The goals are 70 and 85 respectively. After one hostile face-to-face turn the player sees “Last warning” and hears Wang warn them. A non-hostile reply clears the warning. A void turn preserves it. These numbers are copied in `METER` in `game.js`; update them if the rules change.
 
 ## API contract
 
@@ -77,8 +77,8 @@ Response: `{ state, score, line, emotion, events, ending, void }`.
 - `history` (last 20 lines) is kept by the server. The frontend never edits it.
 - `void: true`: the server couldn't judge the line. The NPC says the returned line ("What?"), nothing else changes, and the turn isn't recorded.
 - `emotion`: `suspicious` | `calm` | `scared` | `angry` (drives the face, the warning sound and the "slam" effect)
-- `events`: `door_open`
-- `ending`: `null` | `police` | `slammed` | `paid` | `kicked`
+- `events`: `door_open` | `fight_warning`
+- `ending`: `null` | `police` | `slammed` | `paid` | `kicked` | `fight`
 - HTTP 409 (the game already ended): back to the title screen.
 
 ### `POST /api/tts`
@@ -119,7 +119,7 @@ The paths above are relative to `web/assets/`. The full-screen player and the co
 | C07 | `end_police.mp4` | First-person escape |
 | E05 | `end_kicked.mp4`, `end_slammed.mp4` | Full door slam for kicked, impact and dust for the closed-door ending |
 | E07 / E08 / I01 | `end_paid.mp4`, `end_paid_angry.mp4`, `collection_receipt.mp4` | Calm or angry handover, successful collection receipt with the amount hidden |
-| F01 | `end_fight.mp4` | Hospital sequence for the legacy replay |
+| F01 | `end_fight.mp4` | Encounter and hospital sequence for live play, practice and the recorded ending |
 
 ## Replay format
 

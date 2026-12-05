@@ -12,10 +12,12 @@ const projectDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '.
 const rules = JSON.parse(readFileSync(path.join(projectDir, 'data/rules.json'), 'utf8'));
 const transitions = {
   paid: { line: "All right, I get it. I'll pay now. Just keep your voice down, will you?", emotion: 'scared' },
+  fight_warning: { line: "Watch your mouth. Talk to me like that again and I'll swing.", emotion: 'angry' },
+  fight: { line: "I warned you!", emotion: 'angry' },
   door_open: { line: "All right, hang on. Let me get the door. This latch always sticks.", emotion: 'calm' }
 };
 const normalizeDialogue = text => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-const ENDINGS = ['police', 'slammed', 'paid', 'kicked'];
+const ENDINGS = ['police', 'slammed', 'paid', 'kicked', 'fight'];
 
 function validText(value) {
   return typeof value === 'string' && value.trim().length > 0 && value.length <= 1000;
@@ -27,11 +29,13 @@ function readState(value) {
   const { stage, turn, stageTurn, trust, fear, history, ending = null } = value;
   if (![turn, stageTurn, trust, fear].every(n => Number.isSafeInteger(n) && n >= 0)) return null;
   if (stage === 1 && fear !== 0) return null;
+  if ('warned' in value && (typeof value.warned !== 'boolean' || (value.warned && stage !== 2))) return null;
   if (ending !== null && !ENDINGS.includes(ending)) return null;
   if (!Array.isArray(history) || !history.every(entry => entry &&
       ['player', 'npc'].includes(entry.who) && validText(entry.text))) return null;
   return {
     stage, turn, stageTurn, trust, fear, ending,
+    ...(value.warned === undefined ? {} : { warned: value.warned }),
     history: history.slice(-rules.historyLines).map(({ who, text }) => ({ who, text }))
   };
 }
@@ -66,7 +70,7 @@ export function createApp({ judgeTurn = judge, writeTurn = logTurn, speak = crea
     const normalized = normalizeDialogue(text);
     const repeated = before.stage === 1 && normalized && before.history.some(entry =>
       entry.who === 'player' && normalizeDialogue(entry.text) === normalized);
-    const result = step(before, openingGreeting ? 2 : repeated ? -5 : score, rules);
+    const result = step(before, openingGreeting ? 2 : repeated ? -5 : score, rules, assessment);
     const { line, emotion } = transitions[result.ending ?? result.events[0]] ?? judgment;
     const state = { ...result.state, ending: result.ending };
     state.history = [...before.history, { who: 'player', text }, { who: 'npc', text: line }]

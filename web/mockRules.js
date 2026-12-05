@@ -12,7 +12,7 @@
   const clamp = (n, min, max) => Math.min(max, Math.max(min, Number.isFinite(n) ? Math.round(n) : min));
 
   // Same as step() in server/rules.js
-  function step(state, rawScore, rules = R) {
+  function step(state, rawScore, rules = R, assessment = "neutral") {
     const s = { ...state, turn: state.turn + 1, stageTurn: state.stageTurn + 1 };
     const events = [];
     let ending = null, score;
@@ -23,9 +23,13 @@
       if (s.trust >= r.openAt) { events.push("door_open"); s.stage = 2; s.fear = rules.stage2.initialFear; s.stageTurn = 0; }
     } else {
       const r = rules.stage2;
-      score = clamp(rawScore, r.scoreMin, r.scoreMax);
+      const hostile = assessment === "hostile";
+      s.warned = hostile && !state.warned;
+      if (s.warned) events.push("fight_warning");
+      if (hostile && state.warned) ending = "fight";
+      score = hostile ? 0 : clamp(rawScore, r.scoreMin, r.scoreMax);
       s.fear = Math.max(0, Math.min(r.payAt, s.fear + score));
-      if (s.fear >= r.payAt) ending = "paid";
+      if (!hostile && s.fear >= r.payAt) ending = "paid";
     }
     return { state: s, score, events, ending };
   }
@@ -41,7 +45,8 @@
     convincing:   { score: 35, lines: [["Property management? ...Hold on.", "suspicious"],
                                        ["Seriously? Fine, let me put my shoes on.", "calm"]] },
     unconvincing: { score: 4, lines: [["Who is it? Speak up!", "suspicious"], ["I don't know you. Get lost.", "angry"]] },
-    // Act 2: fear 0–30
+    // Act 2
+    hostile: { score: 0, lines: [["Watch your mouth. Talk to me like that again and I'll swing.", "angry"]] },
     soft:  { score: 0,  lines: [["I never said I wouldn't pay. Things are just tight right now.", "calm"],
                                 ["Come on... it's not easy for me either.", "calm"]] },
     cooling: { score: -15, lines: [["All right. I can breathe for a minute.", "calm"]] },
@@ -60,8 +65,13 @@
       if (/property|management|delivery|package|gas|water|leak|plumb|meter|maintenance|committee|award|landlord/.test(t)) return "convincing";
       return "unconvincing";
     }
+    // Match direct speech in practice mode. Swearing about the debt is common.
+    const spoken = t.replace(/[’‘]/g, "'").replace(/"[^"]*"|“[^”]*”/g, "");
+    const insult = /(?:^|[.!?,;]\s*)(?:hey[, ]+)?(?:fuck you\b|screw you\b|(?:you(?:'re| are)?\s+(?:such\s+)?(?:an?\s+)?(?:(?:absolute|fucking|stupid|rotten|total)\s+)*(?:idiot|moron|asshole|jerk|loser|bastard|piece of shit)\b)|(?:idiot|moron|asshole|bastard)[!.?]*$)/;
+    const threat = /\b(?:i'll|i will|i'm (?:going to|gonna))\s+(?:hurt|hit|punch|beat)\s+you\b/;
+    if (insult.test(spoken) || threat.test(spoken) || /你(?:就是|是个|是|这个|真是个)?(?:混蛋|蠢货|傻逼|白痴)|我要(?:揍|打)你/.test(spoken)) return "hostile";
     if (/不用还|no need to pay|don.t have to pay|take your time/.test(t)) return "cooling";
-    if (/son|kid|child|daughter|smash|break|hurt|burn|beat|court|sue/.test(t)) return "heavy";
+    if (/\b(?:son|kid|child|daughter|court|sue)\b/.test(t)) return "heavy";
     if (/deadline|today|wife|neighbo|expose|last chance|right now|everyone/.test(t)) return "hard";
     return "soft";
   }
@@ -73,8 +83,9 @@
     if (/^\s*void\s*$/i.test(text))
       return { state, score: null, line: "What?", emotion: "suspicious", events: [], ending: null, void: true };
     const lab = label(state.stage, text, state.history);
-    const [line, emotion] = pick(LINES[lab].lines);
-    const out = step(state, LINES[lab].score);
+    const out = step(state, LINES[lab].score, R, lab);
+    const [line, emotion] = out.ending === "fight"
+      ? ["I warned you!", "angry"] : pick(LINES[lab].lines);
     const s = { ...out.state, ending: out.ending };
     s.history = [...state.history, { who: "player", text: text.trim() }, { who: "npc", text: line }].slice(-R.historyLines);
     return { state: s, score: out.score, line, emotion, events: out.events, ending: out.ending, void: false };

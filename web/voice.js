@@ -118,11 +118,16 @@ window.Voice = (() => {
     u.lang = LANG; u.rate = 1.05;
     if (stage === 1 || stage === 2) {
       const voices = speechSynthesis.getVoices().filter(voice => /^en(?:-|$)/i.test(voice.lang));
-      const firstVoice = voices.find(voice => voice.default) ?? voices[0];
-      const alternateVoice = voices.find(voice => voice.voiceURI !== firstVoice?.voiceURI);
-      const voice = stage === 2 ? alternateVoice ?? firstVoice : firstVoice;
-      if (voice) u.voice = voice;
-      u.pitch = stage === 2 ? 1.35 : 0.75;
+      const british = voices.filter(voice => /^en-GB$/i.test(voice.lang));
+      const daniel = british.find(voice => /\bDaniel\b/i.test(voice.name));
+      const flo = british.find(voice => /\bFlo\b/i.test(voice.name));
+      const closed = daniel ?? voices.find(voice => voice.default && voice !== flo)
+        ?? voices.find(voice => voice !== flo) ?? voices[0];
+      const open = flo ?? voices.find(voice => voice.voiceURI !== closed?.voiceURI) ?? closed;
+      const voice = stage === 2 ? open : closed;
+      if (voice) { u.voice = voice; u.lang = voice.lang; }
+      const preferredVoice = stage === 2 ? flo : daniel;
+      if (!preferredVoice) u.pitch = stage === 2 ? 1.35 : 0.75;
       u.rate = stage === 2 ? 1.12 : 0.93;
     }
   }

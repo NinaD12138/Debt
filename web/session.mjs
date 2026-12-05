@@ -8,7 +8,7 @@ const rules = offline ? window.MockAI.RULES : await fetch('/api/rules')
   .then(r => r.ok ? r.json() : window.MockAI.RULES).catch(() => window.MockAI.RULES);
 
 export function newVisit() {
-  return {stage:1, turn:0, stageTurn:0, trust:rules.stage1.initialTrust, fear:0, ending:null, history:[]};
+  return {stage:1, turn:0, stageTurn:0, trust:rules.stage1.initialTrust, fear:0, warned:false, ending:null, history:[]};
 }
 export async function getTurn(state, text, signal) {
   if (mock) return {response:await window.MockAI.turn(state,text)};
@@ -47,6 +47,7 @@ export function showMeter(state) {
   const goal=legacy?100:first?rules.stage1.openAt:rules.stage2.payAt;
   meter.hidden=!Number.isFinite(value);
   document.getElementById('meter-value').textContent=label+' '+value+(legacy?'':' / '+goal);
+  document.getElementById('warning').hidden=state.warned!==true;
   const bar=meter.querySelector('progress');bar.max=goal;bar.value=value;
 }
 export function logTurn(text,response) {

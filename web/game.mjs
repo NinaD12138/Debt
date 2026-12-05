@@ -165,8 +165,8 @@ async function submitTurn(text,recorded=null) {
     const id=act===1?'C03':speech[response.emotion];
     if(!id) throw new Error('Unknown emotion');
     if(!muted) void screen.prepareRig(id);
-    // Only show the change to anger once. Overlap it with voice preparation.
-    const transition=act===2 && response.emotion==='angry' && lastMood!=='angry'
+    const warning=response.events.includes('fight_warning');
+    const transition=act===2 && (warning || (response.emotion==='angry' && lastMood!=='angry'))
       ? screen.clip('E04',{fallback:open}) : Promise.resolve();
     const waitForVoice=Promise.all([getVoice(act,response.line,controller.signal),transition]);
     const expired=new Promise((_,reject)=>controller.signal.addEventListener('abort',()=>reject(controller.signal.reason),{once:true}));
@@ -228,7 +228,7 @@ async function finishGame(ending,act) {
     if(ending==='paid') {
       await screen.clip(mood==='angry'?'E08':'E07',{fallback:open});
       await receipt(mood);
-    } else if(ending==='fight' && replayPath) {
+    } else if(ending==='fight') {
       await screen.clip('F01',{fallback:open});
     } else if(ending==='police') {
       await screen.clip('C07',{fallback:act===1?closed:open});
