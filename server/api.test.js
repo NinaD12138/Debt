@@ -1,0 +1,209 @@
+// Run: node --test server/api.test.js server/rules.test.js
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { mkdtemp, readFile, unlink, rmdir } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { createApp } from './index.js';
+import { initialState } from './rules.js';
+import { judge } from './ai.js';
+import { logTurn } from './log.js';
+import { VoiceError } from './tts.js';
+
+async function serve(t, options) {
+  const server = createApp(options).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  return (route, body) => fetch(base + route, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+  });
+}
+
+function modelResponse(reply) {
+  return Response.json({ choices: [{ message: { content: JSON.stringify(reply) } }] });
+}
+
+test('The opening reply uses Javert, the next reply uses 06, and speech retries do not score another turn', async t => {
+  let judgments = 0;
+  const calls = [];
+  const post = await serve(t, {
+    judgeTurn: async () => { judgments++; return { score: 35, line: 'All right.', emotion: 'calm' }; },
+    writeTurn: async () => {},
+    speak: async (stage, text) => {
+      calls.push([stage, text]);
+      if (calls.length === 1) throw new VoiceError(429, 'Busy');
+      return readFile(new URL('../web/assets/voice/3-07/' + (stage === 1 ? 'closed' : 'open') + '.wav', import.meta.url));
+    }
+  });
+  const before = { ...initialState(), turn: 1, stageTurn: 1, trust: 35 };
+  const opened = await (await post('/api/turn', { state: before, text: 'Can we talk?' })).json();
+  assert.deepEqual(opened.events, ['door_open']);
+  const first = { stage: before.stage, text: opened.line };
+  assert.equal((await post('/api/tts', first)).status, 429);
+  const replay = await post('/api/tts', first);
+  assert.match(replay.headers.get('content-type'), /^audio\/wav/);
+  assert.equal(Buffer.from(await replay.arrayBuffer()).toString('ascii', 0, 4), 'RIFF');
+  const next = await (await post('/api/turn', { state: opened.state, text: 'When?' })).json();
+  assert.equal((await post('/api/tts', { stage: opened.state.stage, text: next.line })).status, 200);
+  assert.deepEqual(calls, [[1, opened.line], [1, opened.line], [2, next.line]]);
+  assert.equal(judgments, 2);
+  for (const body of [{ text: 'Hi' }, { stage: 3, text: 'Hi' }, { stage: 1, text: ' ' }, { stage: 2, text: 'a\0b' }]) {
+    assert.equal((await post('/api/tts', body)).status, 400);
+  }
+  assert.equal(calls.length, 3);
+});
+
+function waitForAbort(_url, { signal }) {
+  return new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
+}
+
+const RESULT_KEYS = ['state', 'score', 'line', 'emotion', 'events', 'ending', 'void'].sort();
+
+test('The turn endpoint reaches all five endings, logs each turn and keeps the last twenty lines', async t => {
+  const records = [];
+  let queue = [];
+  const post = await serve(t, {
+    judgeTurn: (state, text) => judge(state, text, {
+      apiKey: 'test', fetchImpl: async (url, init) => {
+        const body = JSON.parse(init.body);
+        const user = JSON.parse(body.messages[1].content);
+        assert.deepEqual(user.history, state.history);
+        assert.match(body.messages[0].content, /Always reply in conversational English/);
+        assert.doesNotMatch(body.messages[0].content, /\{(name|persona|stageText|moodText)\}/);
+        assert.equal(url, 'https://api.openai.com/v1/chat/completions');
+        assert.equal(init.headers.Authorization, 'Bearer test');
+        assert.equal(body.model, 'gpt-6.2-sol');
+        assert.equal(body.reasoning_effort, 'low');
+        assert.equal(body.max_completion_tokens, 1024);
+        assert.equal(body.store, false);
+        assert.equal(body.response_format.type, 'json_object');
+        return modelResponse({ score: queue.shift(), line: 'I hear you.', emotion: 'suspicious' });
+      }
+    }),
+    writeTurn: async record => records.push(record)
+  });
+
+  const routes = [
+    ['paid', [30, 35, 30, 30, 30], s => assert.equal(s.fear, 90)],
+    ['slammed', [25, 15, 15], s => assert.equal(s.trust, 55)],
+    ['police', [12], s => assert.equal(s.trust, 12)],
+    ['police', [30, 35, 4, 4, 4], s => assert.equal(s.fear, 12)],
+    ['kicked', [30, 35, ...Array(8).fill(10)], s => { assert.equal(s.turn, 10); assert.equal(s.fear, 80); }]
+  ];
+
+  for (const [ending, scores, checkFinal] of routes) {
+    queue = [...scores];
+    let state = initialState();
+    for (const [index, score] of scores.entries()) {
+      const text = 'Line ' + index;
+      const response = await post('/api/turn', { state, text });
+      assert.equal(response.status, 200);
+      const result = await response.json();
+      assert.deepEqual(Object.keys(result).sort(), RESULT_KEYS);
+      assert.equal(result.void, false);
+      assert.equal(result.score, score);
+      assert.equal(result.ending, index === scores.length - 1 ? ending : null);
+      if (scores[0] + (scores[1] ?? 0) > 60 && index === 1) assert.deepEqual(result.events, ['door_open']);
+      assert.deepEqual(result.state.history,
+        [...state.history, { who: 'player', text }, { who: 'npc', text: result.line }].slice(-20));
+      assert.equal(records.at(-1).ending, result.ending);
+      state = result.state;
+    }
+    checkFinal(state);
+    assert.equal((await post('/api/turn', { state, text: 'Continue' })).status, 409);
+  }
+  assert.equal(records.length, 24);
+});
+
+test('Scores outside the act range are clamped', async t => {
+  let next;
+  const post = await serve(t, {
+    judgeTurn: (state, text) => judge(state, text, {
+      apiKey: 'test', fetchImpl: async () => modelResponse({ score: next, line: 'Fine.', emotion: 'calm' })
+    }),
+    writeTurn: async () => {}
+  });
+  next = 99;
+  const high = await (await post('/api/turn', { state: initialState(), text: 'Hello' })).json();
+  assert.equal(high.score, 40);
+  next = -5;
+  const low = await (await post('/api/turn', { state: initialState(), text: 'Hello' })).json();
+  assert.equal(low.score, 10);
+  assert.equal(low.ending, 'police');
+});
+
+test('A missing OpenAI key voids the turn, and invalid input returns 400', async t => {
+  const post = await serve(t, {
+    judgeTurn: (state, text) => judge(state, text, { apiKey: '' }),
+    writeTurn: async () => {}
+  });
+  for (const stage of [1, 2]) {
+    const state = { ...initialState(), stage };
+    const response = await post('/api/turn', { state, text: 'Hello' });
+    const result = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(result.void, true);
+    assert.deepEqual([result.score, result.line, result.emotion], [null, 'What?', 'suspicious']);
+    assert.deepEqual(result.state, { ...state, ending: null });
+  }
+  assert.equal((await post('/api/turn', { state: initialState(), text: '  ' })).status, 400);
+  assert.equal((await post('/api/turn', { state: {}, text: 'Hello' })).status, 400);
+  assert.equal((await post('/api/turn', { state: { stage: 1, turn: 0, pressure: 30, history: [] }, text: 'Hello' })).status, 400);
+});
+
+test('Invalid model output, timeouts and upstream errors void the turn without a retry', async t => {
+  const valid = { score: 20, line: 'Who is it?', emotion: 'suspicious' };
+  const cases = [
+    [waitForAbort, 'timeout'],
+    [() => Response.json({ choices: [{ message: { content: 'bad' } }] }), 'invalid_output'],
+    [() => modelResponse({ ...valid, score: 'high' }), 'invalid_output'],
+    [() => modelResponse({ line: valid.line, emotion: valid.emotion, label: 'plausible' }), 'invalid_output'],
+    [() => modelResponse({ ...valid, emotion: 'cheerful' }), 'invalid_output'],
+    [() => modelResponse({ ...valid, emotion: 'afraid' }), 'invalid_output'],
+    [() => modelResponse({ ...valid, ending: 'paid' }), 'invalid_output'],
+    [() => modelResponse({ ...valid, line: '  ' }), 'invalid_output'],
+    [() => modelResponse({ ...valid, line: String.fromCodePoint(0x4F60, 0x597D) }), 'invalid_output'],
+    [() => new Response(null, { status: 429 }), 'http_429']
+  ];
+  let upstream;
+  let calls = 0;
+  const reasons = [];
+  const post = await serve(t, {
+    judgeTurn: (state, text) => judge(state, text, {
+      apiKey: 'test', timeoutMs: 30, fetchImpl: (...args) => { calls++; return upstream(...args); }
+    }),
+    writeTurn: async record => reasons.push(record.fallbackReason)
+  });
+  for (const [fake, reason] of cases) {
+    upstream = fake;
+    const result = await (await post('/api/turn', { state: initialState(), text: 'Hello' })).json();
+    assert.equal(result.void, true);
+    assert.equal(result.score, null);
+    assert.equal(result.line, 'What?');
+    assert.equal(result.state.turn, 0);
+    assert.equal(reasons.at(-1), reason);
+  }
+  assert.equal(calls, cases.length);
+});
+
+test('Each JSONL record stays on a single line and gets a timestamp', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'debt-turns-'));
+  const file = path.join(dir, 'turns.jsonl');
+  const records = [{ turn: 1, text: 'First line\nOne more thing' }, { turn: 2, text: 'Second line' }];
+  try {
+    for (const record of records) await logTurn(record, dir);
+    const lines = (await readFile(file, 'utf8')).trimEnd().split('\n');
+    assert.equal(lines.length, 2);
+    const parsed = lines.map(line => JSON.parse(line));
+    for (const [i, entry] of parsed.entries()) {
+      assert.ok(!Number.isNaN(Date.parse(entry.time)));
+      const { time, ...rest } = entry;
+      assert.deepEqual(rest, records[i]);
+    }
+  } finally {
+    await unlink(file);
+    await rmdir(dir);
+  }
+});

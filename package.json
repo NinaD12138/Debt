@@ -1,0 +1,17 @@
+{
+  "name": "debt",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Backend for Debt, a two-act English-language voice comedy game",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test server/rules.test.js server/api.test.js",
+    "test:voice": "node --test voice/native.test.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0"
+  }
+}

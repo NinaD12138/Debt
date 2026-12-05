@@ -1,0 +1,61 @@
+// Pure game rules: no network calls. step() is called once per valid turn.
+// If the model times out or returns bad output, do NOT call step(); the turn is void.
+
+export function initialState() {
+  return { stage: 1, turn: 0, stageTurn: 0, trust: 0, fear: 0, history: [] };
+}
+
+export function step(state, rawScore, rules) {
+  const s = { ...state, turn: state.turn + 1, stageTurn: state.stageTurn + 1 };
+  const events = [];
+  let ending = null;
+  let score;
+
+  if (s.stage === 1) {
+    const r = rules.stage1;
+    score = clamp(rawScore, r.scoreMin, r.scoreMax);
+    s.trust += score;
+    if (s.trust > r.openAbove) {
+      events.push("door_open");
+      s.stage = 2;
+      s.stageTurn = 0;
+    } else if (s.trust < r.policeBelow) {
+      ending = "police";
+    } else if (s.stageTurn >= r.maxTurns) {
+      ending = "slammed";
+    }
+  } else {
+    const r = rules.stage2;
+    score = clamp(rawScore, r.scoreMin, r.scoreMax);
+    s.fear += score;
+    if (s.fear > r.payAbove) {
+      ending = "paid";
+    } else if (s.stageTurn === r.checkAtTurn && s.fear < r.policeBelow) {
+      ending = "police";
+    } else if (s.turn >= rules.maxTurns) {
+      ending = "kicked";
+    }
+  }
+
+  return { state: s, score, events, ending };
+}
+
+export function moodText(state) {
+  if (state.stage === 1) {
+    return state.trust < 30 ? "very guarded" : "starting to believe them";
+  }
+  if (state.fear < 30) return "blustering and stalling";
+  if (state.fear <= 60) return "nervous, looking for a way out";
+  return "scared, about to give in";
+}
+
+export function stageText(state) {
+  return state.stage === 1
+    ? "Act 1. The door is closed and someone is outside"
+    : "Act 2. The door is open and the visitor is standing in front of you";
+}
+
+function clamp(n, min, max) {
+  const x = Number.isFinite(n) ? Math.round(n) : min;
+  return Math.min(max, Math.max(min, x));
+}

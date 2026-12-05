@@ -1,0 +1,6 @@
+{
+  "maxTurns": 10,
+  "stage1": { "maxTurns": 3, "scoreMin": 10, "scoreMax": 40, "openAbove": 60, "policeBelow": 25 },
+  "stage2": { "scoreMin": 0, "scoreMax": 30, "payAbove": 85, "checkAtTurn": 3, "policeBelow": 15 },
+  "historyLines": 20
+}
