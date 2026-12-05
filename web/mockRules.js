@@ -5,8 +5,8 @@
 (function (root) {
   const R = {
     maxTurns: 10,
-    stage1: { maxTurns: 3, scoreMin: 10, scoreMax: 40, openAt: 50, policeBelow: 25 },
-    stage2: { scoreMin: 0, scoreMax: 30, payAt: 60, checkAtTurn: 3, policeBelow: 15 },
+    stage1: { maxTurns: 3, scoreMin: -20, scoreMax: 40, openAt: 70, policeBelow: 25 },
+    stage2: { scoreMin: 0, scoreMax: 30, payAt: 85, checkAtTurn: 3, policeBelow: 15 },
     historyLines: 20
   };
 
@@ -20,7 +20,7 @@
     if (s.stage === 1) {
       const r = rules.stage1;
       score = clamp(rawScore, r.scoreMin, r.scoreMax);
-      s.trust += score;
+      s.trust = Math.max(0, s.trust + score);
       if (s.trust >= r.openAt) { events.push("door_open"); s.stage = 2; s.fear = 40; s.stageTurn = 0; }
       else if (s.trust < r.policeBelow) ending = "police";
       else if (s.stageTurn >= r.maxTurns) ending = "slammed";

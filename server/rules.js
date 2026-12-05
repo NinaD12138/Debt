@@ -18,7 +18,7 @@ export function step(state, rawScore, rules) {
   if (s.stage === 1) {
     const r = rules.stage1;
     score = clamp(rawScore, r.scoreMin, r.scoreMax);
-    s.trust += score;
+    s.trust = Math.max(0, s.trust + score);
     if (s.trust >= r.openAt) {
       events.push("door_open");
       s.stage = 2;
@@ -50,7 +50,7 @@ export function moodText(state) {
     return state.trust < 30 ? "very guarded" : "starting to believe them";
   }
   if (state.fear < 30) return "blustering and stalling";
-  if (state.fear <= 60) return "nervous, looking for a way out";
+  if (state.fear <= 75) return "nervous, looking for a way out";
   return "scared, about to give in";
 }
 

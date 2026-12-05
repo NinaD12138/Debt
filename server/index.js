@@ -54,7 +54,8 @@ export function createApp({ judgeTurn = judge, writeTurn = logTurn, speak = crea
       return res.json({ state: before, score: null, line, emotion, events: [], ending: null, void: true });
     }
 
-    const result = step(before, score, rules);
+    const openingGreeting = before.stage === 1 && before.turn === 0 && /^(hi|hello)[.!?]*$/i.test(text);
+    const result = step(before, openingGreeting ? 2 : score, rules);
     const state = { ...result.state, ending: result.ending };
     state.history = [...before.history, { who: 'player', text }, { who: 'npc', text: line }]
       .slice(-rules.historyLines);

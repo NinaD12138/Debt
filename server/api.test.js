@@ -153,7 +153,7 @@ function waitForAbort(_url, { signal }) {
 
 const RESULT_KEYS = ['state', 'score', 'line', 'emotion', 'events', 'ending', 'void'].sort();
 
-test('The turn endpoint reaches both endings available from a fresh game, logs each turn and keeps the last twenty lines', async t => {
+test('The turn endpoint reaches reachable endings, logs each turn and keeps the last twenty lines', async t => {
   const records = [];
   let queue = [];
   const post = await serve(t, {
@@ -178,8 +178,10 @@ test('The turn endpoint reaches both endings available from a fresh game, logs e
   });
 
   const routes = [
-    ['paid', [19, 10, 19, 1], s => assert.equal(s.fear, 60)],
-    ['kicked', [20, ...Array(9).fill(0)], s => { assert.equal(s.turn, 10); assert.equal(s.fear, 40); }]
+    ['paid', [39, 1, 20, 25], s => assert.equal(s.fear, 85)],
+    ['police', [-10], s => assert.equal(s.trust, 20)],
+    ['slammed', [2, 2, 2], s => assert.equal(s.trust, 36)],
+    ['kicked', [40, ...Array(9).fill(0)], s => { assert.equal(s.turn, 10); assert.equal(s.fear, 40); }]
   ];
 
   for (const [ending, scores, checkFinal] of routes) {
@@ -194,7 +196,7 @@ test('The turn endpoint reaches both endings available from a fresh game, logs e
       assert.equal(result.void, false);
       assert.equal(result.score, score);
       assert.equal(result.ending, index === scores.length - 1 ? ending : null);
-      assert.deepEqual(result.events, state.stage === 1 && state.trust + score >= 50 ? ['door_open'] : []);
+      assert.deepEqual(result.events, state.stage === 1 && state.trust + score >= 70 ? ['door_open'] : []);
       assert.deepEqual(result.state.history,
         [...state.history, { who: 'player', text }, { who: 'npc', text: result.line }].slice(-20));
       assert.equal(records.at(-1).ending, result.ending);
@@ -203,7 +205,7 @@ test('The turn endpoint reaches both endings available from a fresh game, logs e
     checkFinal(state);
     assert.equal((await post('/api/turn', { state, text: 'Continue' })).status, 409);
   }
-  assert.equal(records.length, 14);
+  assert.equal(records.length, 18);
 });
 
 test('Scores outside the act range are clamped', async t => {
@@ -215,13 +217,17 @@ test('Scores outside the act range are clamped', async t => {
     writeTurn: async () => {}
   });
   next = 99;
-  const high = await (await post('/api/turn', { state: initialState(), text: 'Hello' })).json();
+  const high = await (await post('/api/turn', { state: initialState(), text: 'I have a parcel.' })).json();
   assert.equal(high.score, 40);
+  const greeting = await (await post('/api/turn', { state: initialState(), text: 'Hi!' })).json();
+  assert.equal(greeting.score, 2);
+  assert.equal(greeting.state.trust, 32);
+  assert.equal(greeting.state.stage, 1);
   next = -5;
-  const low = await (await post('/api/turn', { state: initialState(), text: 'Hello' })).json();
-  assert.equal(low.score, 10);
+  const low = await (await post('/api/turn', { state: initialState(), text: 'I have a parcel.' })).json();
+  assert.equal(low.score, -5);
   assert.equal(low.ending, null);
-  assert.equal(low.state.trust, 40);
+  assert.equal(low.state.trust, 25);
 });
 
 test('A missing OpenAI key voids the turn, and invalid input returns 400', async t => {

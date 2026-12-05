@@ -115,13 +115,22 @@ window.Voice = (() => {
   }
 
   // Fallback when TTS fails: the browser's own voice, with a fake loudness wave
-  function speakFallback(text, onStart) {
+  function speakFallback(text, onStart, stage) {
     return new Promise((resolve) => {
       if (onStart) onStart();
       if (!window.speechSynthesis) return resolve();
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = LANG; u.rate = 1.05;
+      if (stage === 1 || stage === 2) {
+        const voices = speechSynthesis.getVoices().filter(voice => /^en(?:-|$)/i.test(voice.lang));
+        const firstVoice = voices.find(voice => voice.default) ?? voices[0];
+        const alternateVoice = voices.find(voice => voice.voiceURI !== firstVoice?.voiceURI);
+        const voice = stage === 2 ? alternateVoice ?? firstVoice : firstVoice;
+        if (voice) u.voice = voice;
+        u.pitch = stage === 2 ? 1.35 : 0.75;
+        u.rate = stage === 2 ? 1.12 : 0.93;
+      }
       let raf = 0, t0 = performance.now(), done = false;
       const tick = () => {
         const t = (performance.now() - t0) / 1000;
@@ -143,7 +152,10 @@ window.Voice = (() => {
   // opts.onStart:   called once, the moment the line starts playing (the game updates its state then)
   async function speak(text, emotion, opts = {}) {
     const wait = opts.ttsTimeout ?? 5000; // ?? keeps an explicit 0 ("no time left")
-    if (opts.local || wait <= 0) { stopFiller(); return speakFallback(text, opts.onStart); }
+    if (opts.local || wait <= 0) {
+      stopFiller();
+      return speakFallback(text, opts.onStart, opts.local ? undefined : opts.stage ?? 1);
+    }
     try {
       const ctl = new AbortController();
       const to = setTimeout(() => ctl.abort(), wait);
@@ -155,7 +167,10 @@ window.Voice = (() => {
           body: JSON.stringify({ text, emotion, stage: opts.stage ?? 1 }),
           signal: ctl.signal
         });
-        if (!r.ok) throw new Error("tts " + r.status);
+        if (!r.ok) {
+          const detail = await r.json().catch(() => ({}));
+          throw new Error(detail.error || "TTS HTTP " + r.status);
+        }
         data = await r.arrayBuffer(); // the timer stays active until the audio has fully downloaded
       } finally {
         clearTimeout(to);             // runs on success, error, or timeout
@@ -164,9 +179,10 @@ window.Voice = (() => {
       stopFiller();                   // the filler keeps going until the real line is ready
       return await playBuffer(buf, !!opts.muffled, opts.onStart);
     } catch (e) {
-      console.warn("[Voice] TTS failed, using browser voice:", e.message || e);
+      console.warn(`[Voice] Stage ${opts.stage ?? 1} TTS unavailable; using a browser voice:`,
+        e.name === "AbortError" ? "Timed out after " + wait + " ms" : e.message || e);
       stopFiller();
-      return speakFallback(text, opts.onStart);
+      return speakFallback(text, opts.onStart, opts.stage ?? 1);
     }
   }
 
