@@ -51,6 +51,11 @@
           "name": "领取工牌",
           "file": "A01 英文七幕序章/web/assets/video/intro_04_hired.mp4",
           "seconds": 2.07
+        },
+        {
+          "name": "七幕完整序章",
+          "file": "../assets/video/intro.mp4",
+          "seconds": 14.14
         }
       ]
     },
@@ -104,7 +109,7 @@
       "tracks": [
         {
           "name": "木门连敲三下",
-          "file": "C02 弹性木门 · 敲击/web/assets/video/door_knock.mp4",
+          "file": "../assets/video/door_knock.mp4",
           "seconds": 2.0
         },
         {
@@ -131,7 +136,7 @@
       "tracks": [
         {
           "name": "轻幅缩放",
-          "file": "C03 门内说话 · 轻幅缩放/web/assets/video/door_speech.mp4",
+          "file": "../assets/video/door_speech.mp4",
           "seconds": 3.8
         }
       ]
@@ -153,7 +158,7 @@
       "tracks": [
         {
           "name": "第一视角走近门口",
-          "file": "C05 走近 3-07 · 第一视角/web/assets/video/door_approach.mp4",
+          "file": "../assets/video/door_approach.mp4",
           "seconds": 5.6
         },
         {
@@ -183,12 +188,12 @@
       "tracks": [
         {
           "name": "门槛内说话",
-          "file": "E03 门槛内说话与眨眼/web/assets/video/actor_speech.mp4",
+          "file": "../assets/video/npc_calm_speech.mp4",
           "seconds": 3.8
         },
         {
           "name": "眨眼",
-          "file": "E03 门槛内说话与眨眼/web/assets/video/actor_blink.mp4",
+          "file": "../assets/video/npc_blink.mp4",
           "seconds": 1.2
         }
       ]
@@ -206,7 +211,7 @@
       "tracks": [
         {
           "name": "转怒",
-          "file": "E04 表情转怒/web/assets/video/actor_anger_onset.mp4",
+          "file": "../assets/video/npc_angry_onset.mp4",
           "seconds": 1.4
         }
       ]
@@ -227,7 +232,7 @@
       "tracks": [
         {
           "name": "摔门退场",
-          "file": "E05 摔门退场 · 扬尘碎屑/web/assets/video/door_slam.mp4",
+          "file": "../assets/video/end_kicked.mp4",
           "seconds": 3.6
         },
         {
@@ -249,6 +254,11 @@
           "name": "碎屑落地",
           "file": "E05 摔门退场 · 扬尘碎屑/web/assets/audio/door-slam/falling_debris.wav",
           "seconds": 2.78
+        },
+        {
+          "name": "闭门拒绝 · 门板撞击与落灰",
+          "file": "../assets/video/end_slammed.mp4",
+          "seconds": 2.8
         }
       ]
     },
@@ -269,22 +279,22 @@
       "tracks": [
         {
           "name": "完整过场",
-          "file": "F01 门口遇袭到病房醒来/web/assets/video/attack_to_hospital.mp4",
+          "file": "../assets/video/end_fight.mp4",
           "seconds": 9.6
         },
         {
           "name": "门口遇袭",
-          "file": "F01 门口遇袭到病房醒来/web/assets/video/actor_attack.mp4",
+          "file": "../assets/video/npc_attack.mp4",
           "seconds": 3.98
         },
         {
           "name": "送医转场",
-          "file": "F01 门口遇袭到病房醒来/web/assets/video/hospital_transfer.mp4",
+          "file": "../assets/video/hospital_transfer.mp4",
           "seconds": 2.82
         },
         {
           "name": "病房醒来",
-          "file": "F01 门口遇袭到病房醒来/web/assets/video/hospital_wakeup.mp4",
+          "file": "../assets/video/hospital_wakeup.mp4",
           "seconds": 2.8
         },
         {
@@ -313,7 +323,7 @@
       "tracks": [
         {
           "name": "平静待机 · 呼吸与眨眼",
-          "file": "E09 平静待机 · 呼吸与眨眼/web/assets/video/actor_idle.mp4",
+          "file": "../assets/video/npc_calm_idle.mp4",
           "seconds": 12.0
         }
       ]
@@ -333,7 +343,7 @@
       "tracks": [
         {
           "name": "愤怒说话",
-          "file": "E06 愤怒说话 · 咬牙斥责/web/assets/video/actor_angry_speech.mp4",
+          "file": "../assets/video/npc_angry_speech.mp4",
           "seconds": 4.2
         }
       ]
@@ -353,7 +363,7 @@
       "tracks": [
         {
           "name": "平静交钱",
-          "file": "E07 平静交钱 · 递给玩家/web/assets/video/npc_payment_calm.mp4",
+          "file": "../assets/video/end_paid.mp4",
           "seconds": 4.4
         },
         {
@@ -379,7 +389,7 @@
       "tracks": [
         {
           "name": "愤怒交钱 · 拉扯版",
-          "file": "E08 愤怒交钱 · 争抢绿钞/web/assets/video/npc_payment_angry.mp4",
+          "file": "../assets/video/end_paid_angry.mp4",
           "seconds": 6.4
         },
         {
@@ -430,6 +440,11 @@
           "name": "纸钞、计数与盖章",
           "file": "I01 收款成功 · 结算收据/web/assets/audio/collection_receipt.wav",
           "seconds": 4.6
+        },
+        {
+          "name": "收款成功 · 无金额版",
+          "file": "../assets/video/collection_receipt.mp4",
+          "seconds": 4.6
         }
       ]
     },
@@ -452,7 +467,7 @@
       "tracks": [
         {
           "name": "愤怒待机 · 绷肩与眨眼",
-          "file": "E10 愤怒待机 · 绷肩与眨眼/web/assets/video/actor_angry_idle.mp4",
+          "file": "../assets/video/npc_angry_idle.mp4",
           "seconds": 12.0
         }
       ]
@@ -474,7 +489,7 @@
       "tracks": [
         {
           "name": "强光收至额顶",
-          "file": "D10 开门强光 · 秃顶揭晓/web/assets/video/door_open_crown_glare.mp4",
+          "file": "../assets/video/door_open.mp4",
           "seconds": 4.8
         },
         {
@@ -518,7 +533,7 @@
       "tracks": [
         {
           "name": "恐惧待机",
-          "file": "E11 恐惧待机 · 收肩与躲闪/web/assets/video/actor_fear_idle.mp4",
+          "file": "../assets/video/npc_scared_idle.mp4",
           "seconds": 12.0
         }
       ]
@@ -544,7 +559,7 @@
       "tracks": [
         {
           "name": "恐惧说话",
-          "file": "E12 恐惧说话 · 缩肩应答/web/assets/video/actor_fear_speech.mp4",
+          "file": "../assets/video/npc_scared_speech.mp4",
           "seconds": 3.8
         }
       ]
@@ -566,7 +581,7 @@
       "tracks": [
         {
           "name": "走廊逃跑",
-          "file": "C07-报警后第一人称逃跑/web/assets/video/player_escape.mp4",
+          "file": "../assets/video/end_police.mp4",
           "seconds": 6
         }
       ]

@@ -233,8 +233,8 @@ async function finishGame(ending,act) {
     } else if(ending==='police') {
       await screen.clip('C07',{fallback:act===1?closed:open});
     } else {
-      // The first-act door is already shut. Start at impact to preserve continuity.
-      await screen.clip('E05',{from:ending==='slammed'?0.8:0,fallback:closed});
+      // The closed-door ending starts at impact. Both cuts share the E05 overlay state.
+      await screen.clip('E05',{asset:ending==='slammed'?'slammed':'E05',fallback:closed});
     }
   } catch {report('The closing animation could not be displayed.');}
   $('result').querySelector('h2').textContent=resultTitles[ending];

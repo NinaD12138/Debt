@@ -1,2 +1,30 @@
-window.visitMedia={"C05":"../C05%20%E8%B5%B0%E8%BF%91%203-07%20%C2%B7%20%E7%AC%AC%E4%B8%80%E8%A7%86%E8%A7%92/web/assets/video/door_approach.mp4","C02":"../C02%20%E5%BC%B9%E6%80%A7%E6%9C%A8%E9%97%A8%20%C2%B7%20%E6%95%B2%E5%87%BB/web/assets/video/door_knock.mp4","C03":"../C03%20%E9%97%A8%E5%86%85%E8%AF%B4%E8%AF%9D%20%C2%B7%20%E8%BD%BB%E5%B9%85%E7%BC%A9%E6%94%BE/web/assets/video/door_speech.mp4","D10":"../D10%20%E5%BC%80%E9%97%A8%E5%BC%BA%E5%85%89%20%C2%B7%20%E7%A7%83%E9%A1%B6%E6%8F%AD%E6%99%93/web/assets/video/door_open_crown_glare.mp4","E09":"../E09%20%E5%B9%B3%E9%9D%99%E5%BE%85%E6%9C%BA%20%C2%B7%20%E5%91%BC%E5%90%B8%E4%B8%8E%E7%9C%A8%E7%9C%BC/web/assets/video/actor_idle.mp4","E03":"../E03%20%E9%97%A8%E6%A7%9B%E5%86%85%E8%AF%B4%E8%AF%9D%E4%B8%8E%E7%9C%A8%E7%9C%BC/web/assets/video/actor_speech.mp4","E04":"../E04%20%E8%A1%A8%E6%83%85%E8%BD%AC%E6%80%92/web/assets/video/actor_anger_onset.mp4","E10":"../E10%20%E6%84%A4%E6%80%92%E5%BE%85%E6%9C%BA%20%C2%B7%20%E7%BB%B7%E8%82%A9%E4%B8%8E%E7%9C%A8%E7%9C%BC/web/assets/video/actor_angry_idle.mp4","E06":"../E06%20%E6%84%A4%E6%80%92%E8%AF%B4%E8%AF%9D%20%C2%B7%20%E5%92%AC%E7%89%99%E6%96%A5%E8%B4%A3/web/assets/video/actor_angry_speech.mp4","E07":"../E07%20%E5%B9%B3%E9%9D%99%E4%BA%A4%E9%92%B1%20%C2%B7%20%E9%80%92%E7%BB%99%E7%8E%A9%E5%AE%B6/web/assets/video/npc_payment_calm.mp4","E08":"../E08%20%E6%84%A4%E6%80%92%E4%BA%A4%E9%92%B1%20%C2%B7%20%E4%BA%89%E6%8A%A2%E7%BB%BF%E9%92%9E/web/assets/video/npc_payment_angry.mp4","I01":"../I01%20%E6%94%B6%E6%AC%BE%E6%88%90%E5%8A%9F%20%C2%B7%20%E7%BB%93%E7%AE%97%E6%94%B6%E6%8D%AE/web/assets/video/collection_receipt.mp4","E05":"../E05%20%E6%91%94%E9%97%A8%E9%80%80%E5%9C%BA%20%C2%B7%20%E6%89%AC%E5%B0%98%E7%A2%8E%E5%B1%91/web/assets/video/door_slam.mp4","F01":"../F01%20%E9%97%A8%E5%8F%A3%E9%81%87%E8%A2%AD%E5%88%B0%E7%97%85%E6%88%BF%E9%86%92%E6%9D%A5/web/assets/video/attack_to_hospital.mp4","E11":"../E11%20%E6%81%90%E6%83%A7%E5%BE%85%E6%9C%BA%20%C2%B7%20%E6%94%B6%E8%82%A9%E4%B8%8E%E8%BA%B2%E9%97%AA/web/assets/video/actor_fear_idle.mp4","E12":"../E12%20%E6%81%90%E6%83%A7%E8%AF%B4%E8%AF%9D%20%C2%B7%20%E7%BC%A9%E8%82%A9%E5%BA%94%E7%AD%94/web/assets/video/actor_fear_speech.mp4","blink":"../E03%20%E9%97%A8%E6%A7%9B%E5%86%85%E8%AF%B4%E8%AF%9D%E4%B8%8E%E7%9C%A8%E7%9C%BC/web/assets/video/actor_blink.mp4","transfer":"../F01%20%E9%97%A8%E5%8F%A3%E9%81%87%E8%A2%AD%E5%88%B0%E7%97%85%E6%88%BF%E9%86%92%E6%9D%A5/web/assets/video/hospital_transfer.mp4","ward":"../F01%20%E9%97%A8%E5%8F%A3%E9%81%87%E8%A2%AD%E5%88%B0%E7%97%85%E6%88%BF%E9%86%92%E6%9D%A5/web/assets/video/hospital_wakeup.mp4"};
-window.visitMedia.C07="../C07-报警后第一人称逃跑/web/assets/video/player_escape.mp4";
+(() => {
+  const directory = new URL("../../../assets/video/", document.currentScript.src);
+  const clips = {
+    C05: "door_approach",
+    C02: "door_knock",
+    C03: "door_speech",
+    D10: "door_open",
+    E09: "npc_calm_idle",
+    E03: "npc_calm_speech",
+    blink: "npc_blink",
+    E04: "npc_angry_onset",
+    E10: "npc_angry_idle",
+    E06: "npc_angry_speech",
+    E11: "npc_scared_idle",
+    E12: "npc_scared_speech",
+    E07: "end_paid",
+    E08: "end_paid_angry",
+    C07: "end_police",
+    E05: "end_kicked",
+    F01: "end_fight",
+    transfer: "hospital_transfer",
+    ward: "hospital_wakeup",
+    attack: "npc_attack",
+    slammed: "end_slammed",
+    I01: "collection_receipt",
+  };
+  window.visitMedia = Object.fromEntries(
+    Object.entries(clips).map(([id, name]) => [id, new URL(name + ".mp4", directory).href])
+  );
+})();

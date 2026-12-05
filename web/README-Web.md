@@ -94,9 +94,10 @@ Files are picked up automatically when they exist; until then, placeholders are 
 | `img/title.png` | Title screen background |
 | `img/hallway.png` | Game background (hallway) |
 | `img/door.png` | The door (transparent PNG); bounces with his voice |
-| `img/npc_calm.png`, `img/npc_angry.png` | The NPC in Act 2 |
+| `img/npc_suspicious.png`, `img/npc_calm.png`, `img/npc_scared.png`, `img/npc_angry.png` | Transparent, looping Act 2 NPC performances. Suspicious uses the calm performance. |
 | `img/end_win.png`, `img/end_lose.png` | Ending screen backgrounds |
 | `video/intro.mp4` | Plays after Start (first game only) |
+| `video/door_knock.mp4` | Three knocks with synchronized audio |
 | `video/door_open.mp4` | Door-opening cutscene (fallback: fade) |
 | `video/end_paid.mp4`, `end_slammed.mp4`, `end_police.mp4`, `end_kicked.mp4` | Ending cutscenes |
 | `voice/filler_s1_1.mp3` … `filler_s2_3.mp3` | Filler lines while waiting (count set by `FILLER_COUNT` in `voice.js`) |
@@ -104,6 +105,21 @@ Files are picked up automatically when they exist; until then, placeholders are 
 | `sfx/ambience.mp3` | Hallway ambience, looped |
 
 Cutscenes can be skipped with a click, Space, Enter or Esc, and are capped at 30 seconds.
+
+The paths above are relative to `web/assets/`. The full-screen player and the compact interface share the following files.
+
+| Production ID | Frontend video file | Performance |
+| --- | --- | --- |
+| A01 | `intro.mp4` | All seven prologue scenes in order. The interactive opening also supports advancing one chapter at a time. |
+| C05 / C02 / C03 | `door_approach.mp4`, `door_knock.mp4`, `door_speech.mp4` | Approach, three knocks, voice behind the door |
+| D10 | `door_open.mp4` | Door opens |
+| E09 / E03 | `npc_calm_idle.mp4`, `npc_calm_speech.mp4`, `npc_blink.mp4` | Calm or suspicious NPC |
+| E04 / E10 / E06 | `npc_angry_onset.mp4`, `npc_angry_idle.mp4`, `npc_angry_speech.mp4` | Anger transition, idle and speech |
+| E11 / E12 | `npc_scared_idle.mp4`, `npc_scared_speech.mp4` | Scared idle and speech |
+| C07 | `end_police.mp4` | First-person escape |
+| E05 | `end_kicked.mp4`, `end_slammed.mp4` | Full door slam for kicked, impact and dust for the closed-door ending |
+| E07 / E08 / I01 | `end_paid.mp4`, `end_paid_angry.mp4`, `collection_receipt.mp4` | Calm or angry handover, successful collection receipt with the amount hidden |
+| F01 | `end_fight.mp4` | Hospital sequence for the legacy replay |
 
 ## Replay format
 

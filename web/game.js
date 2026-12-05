@@ -361,7 +361,7 @@
       document.addEventListener("keydown", onKey);
       timer = setTimeout(finish, CUTSCENE_MAX);
       v.muted = false;                           // videos keep their own sound
-      v.src = name === "door_knock" ? "./media/C02 弹性木门 · 敲击/web/assets/video/door_knock.mp4" : `assets/video/${name}.mp4`;
+      v.src = `assets/video/${name}.mp4`;
       v.play().catch(() => {                     // browser blocked sound → retry muted
         v.muted = true;
         v.play().catch(finish);
@@ -400,7 +400,8 @@
     Voice.stopLoop();
     busy = true;
     await sleep(600);                          // hold the last frame for a moment
-    await playCutscene(`end_${ending}`);       // end_paid / end_slammed / end_police / end_kicked
+    const cutscene = ending === "paid" && npcFace === "angry" ? "end_paid_angry" : `end_${ending}`;
+    await playCutscene(cutscene);
     Voice.playSfx(e.win ? "win" : "lose");
     el.endTitle.textContent = e.title;
     el.endReason.textContent = reason;

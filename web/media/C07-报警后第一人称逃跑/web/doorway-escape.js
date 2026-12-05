@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const defaultSrc = new URL('./assets/video/player_escape.mp4', document.currentScript.src).href;
+  const defaultSrc = new URL('../../../assets/video/end_police.mp4', document.currentScript.src).href;
   const width = 1920, height = 1080, turn = .39;
   function cover(ctx, image, x, w) {
     const iw = image.videoWidth || image.naturalWidth || image.width;

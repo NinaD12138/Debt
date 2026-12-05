@@ -3,8 +3,6 @@ import {createActorSpeech} from './media/E03 门槛内说话与眨眼/web/actor-
 import {createAngrySpeech} from './media/E06 愤怒说话 · 咬牙斥责/web/actor-angry-speech.mjs';
 import {createFearSpeech} from './media/E12 恐惧说话 · 缩肩应答/web/actor-fear-speech.mjs';
 
-const clipBase = new URL('./media/J01 右墙对话框 · 交互版/preview.html', import.meta.url);
-const clips = Object.fromEntries(Object.entries(window.visitMedia).map(([id, path]) => [id, new URL(path, clipBase)]));
 export const closed = new URL('./media/B04 组屋门前 · 横版/apartment-hall-wide/scene.png', import.meta.url);
 export const open = new URL('./media/B07 开门静景 · 胡子小人/coloured-doorway/img/open.png', import.meta.url);
 const rigs = {C03:createDoorSpeech, E03:createActorSpeech, E06:createAngrySpeech, E12:createFearSpeech};
@@ -36,14 +34,14 @@ export function createScreen(visit, report) {
     still.src = src;
     still.hidden = false;
   }
-  function clip(id, {loop=false, from=0, fallback=closed, silent=false}={}) {
+  function clip(id, {loop=false, asset=id, fallback=closed, silent=false}={}) {
     const turn = enter(id);
     film.loop = loop;
     film.muted = muted || silent;
     film.dataset.silent = String(silent);
     film.poster = fallback;
     film.hidden = false;
-    film.src = clips[id];
+    film.src = window.visitMedia[asset];
     return new Promise(resolve => {
       const events = new AbortController();
       let finished = false;
@@ -65,7 +63,6 @@ export function createScreen(visit, report) {
       }
       film.addEventListener('ended',done,{signal:events.signal});
       film.addEventListener('error',fail,{signal:events.signal});
-      if(from) film.addEventListener('loadedmetadata',() => {film.currentTime=from;},{once:true,signal:events.signal});
       film.play().catch(async error => {
         if(finished || turn !== active || error.name==='AbortError') return;
         if(error.name!=='NotAllowedError') return fail();
