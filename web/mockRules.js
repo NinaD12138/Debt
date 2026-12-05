@@ -4,9 +4,8 @@
 // so keep these in sync when the rules change there.
 (function (root) {
   const R = {
-    maxTurns: 10,
-    stage1: { maxTurns: 3, scoreMin: -20, scoreMax: 40, initialTrust: 30, openAt: 70, policeBelow: 25 },
-    stage2: { scoreMin: 0, scoreMax: 30, initialFear: 40, payAt: 85, checkAtTurn: 3, policeBelow: 15 },
+    stage1: { scoreMin: -20, scoreMax: 40, initialTrust: 30, openAt: 70 },
+    stage2: { maxTurns: 10, scoreMin: 0, scoreMax: 30, initialFear: 40, payAt: 85, checkAtTurn: 3, policeBelow: 15 },
     historyLines: 20
   };
 
@@ -22,15 +21,13 @@
       score = clamp(rawScore, r.scoreMin, r.scoreMax);
       s.trust = Math.max(0, s.trust + score);
       if (s.trust >= r.openAt) { events.push("door_open"); s.stage = 2; s.fear = rules.stage2.initialFear; s.stageTurn = 0; }
-      else if (s.trust < r.policeBelow) ending = "police";
-      else if (s.stageTurn >= r.maxTurns) ending = "slammed";
     } else {
       const r = rules.stage2;
       score = clamp(rawScore, r.scoreMin, r.scoreMax);
       s.fear += score;
       if (s.fear >= r.payAt) ending = "paid";
       else if (s.stageTurn === r.checkAtTurn && s.fear < r.policeBelow) ending = "police";
-      else if (s.turn >= rules.maxTurns) ending = "kicked";
+      else if (s.stageTurn >= r.maxTurns) ending = "kicked";
     }
     return { state: s, score, events, ending };
   }

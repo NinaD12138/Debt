@@ -41,7 +41,7 @@
   // ★ Rule numbers used only for the meter display. The server's data/rules.json is the source of truth;
   //   keep these in sync if the thresholds change there.
   const METER = {
-    1: { label: "Trust", key: "trust", max: 100, low: 25, high: 70, turns: 3 },   // below 25 → police, 70 or higher → door opens
+    1: { label: "Trust", key: "trust", max: 100, low: 0, high: 70, turns: null },   // 70 or higher opens the door
     2: { label: "Fear",  key: "fear",  max: 100, low: 15, high: 85, turns: 10 }   // 85 or higher → paid, below 15 after 3 turns → police
   };
 
@@ -125,9 +125,9 @@
 
   function renderStage() {
     if (state.stage === 1) {
-      el.stageTip.textContent = `Act 1: Get him to open the door · Turn ${state.stageTurn}/${METER[1].turns}`;
+      el.stageTip.textContent = `Act 1: Get him to open the door · Turn ${state.stageTurn}`;
     } else {
-      el.stageTip.textContent = `Act 2: Get him to pay · Turn ${state.turn}/${METER[2].turns}`;
+      el.stageTip.textContent = `Act 2: Get him to pay · Turn ${state.stageTurn}/${METER[2].turns}`;
     }
     renderMeter();
     renderDebug();

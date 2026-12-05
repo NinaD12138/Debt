@@ -24,7 +24,12 @@ const cases = [
   }],
   ["insult can lose trust", [-10], (r) => {
     assert.equal(r.state.trust, 20);
-    assert.equal(r.ending, "police");
+    assert.equal(r.ending, null);
+  }],
+  ["closed-door conversation can continue past ten turns and then open", [...Array(12).fill(0), 40], (r) => {
+    assert.equal(r.state.turn, 13);
+    assert.equal(r.state.stage, 2);
+    assert.equal(r.ending, null);
   }],
   ["69 keeps the door closed", [39], (r) => {
     assert.equal(r.state.trust, 69);
@@ -46,8 +51,8 @@ const cases = [
     assert.equal(r.state.fear, 85);
     assert.equal(r.ending, "paid");
   }],
-  ["kicked at turn 10", [40, ...Array(9).fill(0)], (r) => {
-    assert.equal(r.state.turn, 10);
+  ["kicked after ten open-door turns", [40, ...Array(10).fill(0)], (r) => {
+    assert.equal(r.state.stageTurn, 10);
     assert.equal(r.state.fear, 40);
     assert.equal(r.ending, "kicked");
   }],
@@ -55,7 +60,7 @@ const cases = [
   ["non-number score counts as minimum", ["abc"], (r) => {
     assert.equal(r.score, -20);
     assert.equal(r.state.trust, 10);
-    assert.equal(r.ending, "police");
+    assert.equal(r.ending, null);
   }],
 ];
 

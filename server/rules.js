@@ -24,10 +24,6 @@ export function step(state, rawScore, rules) {
       s.stage = 2;
       s.fear = rules.stage2.initialFear;
       s.stageTurn = 0;
-    } else if (s.trust < r.policeBelow) {
-      ending = "police";
-    } else if (s.stageTurn >= r.maxTurns) {
-      ending = "slammed";
     }
   } else {
     const r = rules.stage2;
@@ -37,7 +33,7 @@ export function step(state, rawScore, rules) {
       ending = "paid";
     } else if (s.stageTurn === r.checkAtTurn && s.fear < r.policeBelow) {
       ending = "police";
-    } else if (s.turn >= rules.maxTurns) {
+    } else if (s.stageTurn >= r.maxTurns) {
       ending = "kicked";
     }
   }

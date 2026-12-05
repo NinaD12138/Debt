@@ -21,8 +21,8 @@ function readState(value) {
   if (!value || ![1, 2].includes(value.stage)) return null;
   const { stage, turn, stageTurn, trust, fear, history, ending = null } = value;
   if (![turn, stageTurn, trust, fear].every(n => Number.isSafeInteger(n) && n >= 0)) return null;
-  if (turn > rules.maxTurns) return null;
-  if (stage === 1 && (stageTurn > rules.stage1.maxTurns || fear !== 0)) return null;
+  if (stage === 2 && stageTurn > rules.stage2.maxTurns) return null;
+  if (stage === 1 && fear !== 0) return null;
   if (ending !== null && !ENDINGS.includes(ending)) return null;
   if (!Array.isArray(history) || !history.every(entry => entry &&
       ['player', 'npc'].includes(entry.who) && validText(entry.text))) return null;

@@ -178,10 +178,8 @@ test('The turn endpoint reaches reachable endings, logs each turn and keeps the 
   });
 
   const routes = [
-    ['paid', [39, 1, 20, 25], s => assert.equal(s.fear, 85)],
-    ['police', [-10], s => assert.equal(s.trust, 20)],
-    ['slammed', [2, 2, 2], s => assert.equal(s.trust, 36)],
-    ['kicked', [40, ...Array(9).fill(0)], s => { assert.equal(s.turn, 10); assert.equal(s.fear, 40); }]
+    ['paid', [...Array(12).fill(0), 40, 20, 25], s => assert.equal(s.fear, 85)],
+    ['kicked', [40, ...Array(10).fill(0)], s => { assert.equal(s.stageTurn, 10); assert.equal(s.fear, 40); }]
   ];
 
   for (const [ending, scores, checkFinal] of routes) {
@@ -205,7 +203,7 @@ test('The turn endpoint reaches reachable endings, logs each turn and keeps the 
     checkFinal(state);
     assert.equal((await post('/api/turn', { state, text: 'Continue' })).status, 409);
   }
-  assert.equal(records.length, 18);
+  assert.equal(records.length, 26);
 });
 
 test('Scores outside the act range are clamped', async t => {
