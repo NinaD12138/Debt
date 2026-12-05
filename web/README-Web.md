@@ -54,10 +54,10 @@ The backend README and `data/rules.json` are the source of truth. In short:
 
 | Act | Turns | Score per turn | Outcome |
 |---|---|---|---|
-| 1, door closed | unlimited | trust -20 to +40 | 70 or higher opens the door |
+| 1, door closed | unlimited | trust -20 to +40 | 70 or higher opens the door. Two consecutive explicit threats of harm or forced entry → **police** |
 | 2, door open | unlimited | fear -15 to +25 | 85 or higher → **paid**. Two consecutive hostile turns → **fight** |
 
-The meter shows trust in Act 1 and fear in Act 2. The goals are 70 and 85 respectively. After one hostile face-to-face turn the player sees “Last warning” and hears Wang warn them. A non-hostile reply clears the warning. A void turn preserves it. These numbers are copied in `METER` in `game.js`; update them if the rules change.
+The meter shows trust in Act 1 and fear in Act 2. The goals are 70 and 85 respectively. A threat behind the door displays “Police warning”. After one hostile face-to-face turn the player sees “Last warning” and hears Wang warn them. A non-hostile reply clears the warning. A void turn preserves it. These numbers are copied in `METER` in `game.js`; update them if the rules change.
 
 ## API contract
 
@@ -77,7 +77,7 @@ Response: `{ state, score, line, emotion, events, ending, void }`.
 - `history` (last 20 lines) is kept by the server. The frontend never edits it.
 - `void: true`: the server couldn't judge the line. The NPC says the returned line ("What?"), nothing else changes, and the turn isn't recorded.
 - `emotion`: `suspicious` | `calm` | `scared` | `angry` (drives the face, the warning sound and the "slam" effect)
-- `events`: `door_open` | `fight_warning`
+- `events`: `door_open` | `police_warning` | `fight_warning`
 - `ending`: `null` | `police` | `slammed` | `paid` | `kicked` | `fight`
 - HTTP 409 (the game already ended): back to the title screen.
 

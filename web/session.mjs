@@ -47,7 +47,9 @@ export function showMeter(state) {
   const goal=legacy?100:first?rules.stage1.openAt:rules.stage2.payAt;
   meter.hidden=!Number.isFinite(value);
   document.getElementById('meter-value').textContent=label+' '+value+(legacy?'':' / '+goal);
-  document.getElementById('warning').hidden=state.warned!==true;
+  const warning=document.getElementById('warning');
+  warning.textContent=first?'Police warning':'Last warning';
+  warning.hidden=state.warned!==true;
   const bar=meter.querySelector('progress');bar.max=goal;bar.value=value;
 }
 export function logTurn(text,response) {

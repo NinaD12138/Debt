@@ -12,6 +12,8 @@ const projectDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '.
 const rules = JSON.parse(readFileSync(path.join(projectDir, 'data/rules.json'), 'utf8'));
 const transitions = {
   paid: { line: "All right, I get it. I'll pay now. Just keep your voice down, will you?", emotion: 'scared' },
+  police_warning: { line: "Back off. I've got my phone. Threaten me again and I'm calling the police.", emotion: 'angry' },
+  police: { line: "Police? Unit 3-07. Someone's threatening me at my door.", emotion: 'scared' },
   fight_warning: { line: "Watch your mouth. Talk to me like that again and I'll swing.", emotion: 'angry' },
   fight: { line: "I warned you!", emotion: 'angry' },
   door_open: { line: "All right, hang on. Let me get the door. This latch always sticks.", emotion: 'calm' }
@@ -29,7 +31,7 @@ function readState(value) {
   const { stage, turn, stageTurn, trust, fear, history, ending = null } = value;
   if (![turn, stageTurn, trust, fear].every(n => Number.isSafeInteger(n) && n >= 0)) return null;
   if (stage === 1 && fear !== 0) return null;
-  if ('warned' in value && (typeof value.warned !== 'boolean' || (value.warned && stage !== 2))) return null;
+  if ('warned' in value && typeof value.warned !== 'boolean') return null;
   if (ending !== null && !ENDINGS.includes(ending)) return null;
   if (!Array.isArray(history) || !history.every(entry => entry &&
       ['player', 'npc'].includes(entry.who) && validText(entry.text))) return null;
@@ -68,7 +70,7 @@ export function createApp({ judgeTurn = judge, writeTurn = logTurn, speak = crea
 
     const openingGreeting = before.stage === 1 && before.turn === 0 && /^(hi|hello)[.!?]*$/i.test(text);
     const normalized = normalizeDialogue(text);
-    const repeated = before.stage === 1 && normalized && before.history.some(entry =>
+    const repeated = before.stage === 1 && assessment !== 'door_threat' && normalized && before.history.some(entry =>
       entry.who === 'player' && normalizeDialogue(entry.text) === normalized);
     const result = step(before, openingGreeting ? 2 : repeated ? -5 : score, rules, assessment);
     const { line, emotion } = transitions[result.ending ?? result.events[0]] ?? judgment;

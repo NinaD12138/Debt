@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import { runInNewContext } from 'node:vm';
 import { mkdtemp, readFile, unlink, rmdir } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import os from 'node:os';
@@ -382,4 +383,76 @@ test('Only consecutive valid hostile turns at the open door lead to a fight', as
   assert.equal(paid.state.warned, false);
   assert.equal(paid.state.fear, 85);
   assert.equal(paid.ending, 'paid');
+});
+
+test('Closed-door threats warn before police, survive void turns and reset on ordinary replies', async t => {
+  let assessment = 'neutral';
+  const post = await serve(t, {
+    judgeTurn: (state, text) => judge(state, text, {
+      apiKey: 'test',
+      fetchImpl: async () => modelResponse({ assessment, evidence: '', line: 'Who is it?', emotion: 'suspicious' })
+    }),
+    writeTurn: async () => {}
+  });
+  async function play(state, category, text) {
+    assessment = category;
+    const response = await post('/api/turn', { state, text });
+    assert.equal(response.status, 200);
+    return response.json();
+  }
+  const oldState = { stage: 1, turn: 5, stageTurn: 5, trust: 5, fear: 0, history: [] };
+  const insult = await play(oldState, 'hostile', 'You idiot.');
+  assert.equal(insult.state.trust, 0);
+  assert.equal(insult.state.warned, false);
+  assert.equal(insult.ending, null);
+  const threat = 'I will force my way in.';
+  const first = await play(insult.state, 'door_threat', threat);
+  assert.deepEqual(first.events, ['police_warning']);
+  assert.equal(first.state.warned, true);
+  assert.equal(first.score, -10);
+  assert.equal(first.state.stage, 1);
+  assert.equal(first.ending, null);
+  assert.match(first.line, /calling the police/i);
+  const voidTurn = await play(first.state, 'invalid', 'Hello?');
+  assert.equal(voidTurn.void, true);
+  assert.deepEqual(voidTurn.state, first.state);
+  const police = await play(voidTurn.state, 'door_threat', threat);
+  assert.equal(police.score, -10);
+  assert.equal(police.ending, 'police');
+  assert.equal(police.state.ending, 'police');
+  assert.equal(police.state.stage, 1);
+  assert.equal(police.state.fear, 0);
+  assert.deepEqual(police.events, []);
+  assert.match(police.line, /Police\? Unit 3-07/);
+  assert.equal(police.state.history.at(-1).text, police.line);
+  assert.equal((await post('/api/turn', { state: police.state, text: 'Hello?' })).status, 409);
+
+  for (const [category, text] of [['neutral', 'Sorry. I will leave.'], ['hostile', 'You idiot.'], ['greeting', 'Hi.']]) {
+    const cleared = await play(first.state, category, text);
+    assert.equal(cleared.state.warned, false);
+    assert.equal(cleared.ending, null);
+    assert.deepEqual((await play(cleared.state, 'door_threat', threat)).events, ['police_warning']);
+  }
+
+  const nearOpen = await play({ ...oldState, trust: 65 }, 'door_threat', threat);
+  const opened = await play(nearOpen.state, 'credible_business', 'I have a delivery for this apartment.');
+  assert.deepEqual(opened.events, ['door_open']);
+  assert.equal(opened.state.warned, false);
+  const faceToFace = await play(opened.state, 'hostile', 'You idiot.');
+  assert.deepEqual(faceToFace.events, ['fight_warning']);
+});
+
+test('Practice separates direct closed-door threats from insults, business and quoted speech', async () => {
+  const context = {};
+  runInNewContext(await readFile(new URL('../web/mockRules.js', import.meta.url), 'utf8'), context);
+  const { label, step, RULES } = context.MockAI;
+  const direct = ['I will force my way in.', "Open the door or I'll hurt you.", '我就是要强行进去。'];
+  const ordinary = ['You idiot.', "I won't hurt you.", 'He said “I will force my way in.”',
+    'I will hit you up later.', '我打你个电话。', 'Sorry. I will leave.', 'I lied about being a delivery driver.'];
+  for (const line of direct) assert.equal(label(1, line), 'door_threat', line);
+  for (const line of ordinary) assert.notEqual(label(1, line), 'door_threat', line);
+  const first = step(initialState(), -10, RULES, label(1, direct[0]));
+  assert.deepEqual(Array.from(first.events), ['police_warning']);
+  assert.equal(step(first.state, -10, RULES, label(1, direct[0])).ending, 'police');
+  assert.equal(step(first.state, 0, RULES, label(1, ordinary[5])).state.warned, false);
 });
