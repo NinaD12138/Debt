@@ -31,6 +31,8 @@ To test a live dialogue turn, start the server with the project's API key and us
 
 For NPC speech, follow the [local voice setup and Jupyter example](voice/README.md), start the server and open [the voice test](http://localhost:3000/voice.html). The page plays the team's recordings and generates new NPC lines in Javert or 06. Windows, Linux and macOS use the same speech API.
 
+To rehearse the approved v2 delivery and measure start of playback, use the [3-07 v2 timing preview](voice/v2-preview/README.md).
+
 ## Game rules
 
 A game lasts at most 10 turns. The model scores each player line, and `server/rules.js` adds up the scores. The model never decides an outcome.
