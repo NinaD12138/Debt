@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3-07 语音测速</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/player.js"></script>
+</head>
+<body>
+  <main class="layout">
+    <header class="page-header">
+      <div>
+        <p class="overline">DEBT <span></span> NPC 3-07</p>
+        <h1>语音测速</h1>
+        <p class="subtitle">输入一句台词，测它多久开口。</p>
+      </div>
+      <span id="engine-status" class="engine-status" data-state="waiting" role="status">正在预热引擎</span>
+    </header>
+
+    <div class="panels">
+      <form id="speech-form" class="panel controls" aria-label="发送台词">
+        <div class="copy">
+          <label for="line">测试台词</label>
+          <textarea id="line" rows="4" spellcheck="false" maxlength="500" placeholder="在这里输入或粘贴英文台词"></textarea>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="send" class="primary" disabled>发送</button>
+          <button type="button" id="stop" class="stop" hidden>停止</button>
+        </div>
+        <p id="run-status" role="status" class="run-status">引擎预热后可以播放。</p>
+      </form>
+
+      <section class="panel results" aria-labelledby="results-title">
+        <div class="results-heading">
+          <h2 id="results-title">本次测速</h2>
+        </div>
+        <dl class="metrics">
+          <div class="featured">
+            <dt>浏览器起播<span title="按声卡输出时钟估算第一个达到音量阈值的采样"> ⓘ</span></dt>
+            <dd id="started">—</dd>
+          </div>
+          <div>
+            <dt>首批音频到达</dt>
+            <dd id="first-chunk">—</dd>
+          </div>
+          <div>
+            <dt>生成完成</dt>
+            <dd id="generated">—</dd>
+          </div>
+          <div>
+            <dt>播放断续</dt>
+            <dd id="gaps">—</dd>
+          </div>
+        </dl>
+        <p class="footnote">从发送开始计时。本机实时合成，原速播放。</p>
+      </section>
+    </div>
+
+    <section class="panel history" aria-labelledby="history-title">
+      <div class="results-heading"><h2 id="history-title">最近测试</h2></div>
+      <p id="empty-history" class="footnote">播放完的台词会留在这里，方便对比起播速度。</p>
+      <div class="table-scroll" id="history-wrap" hidden>
+        <table>
+          <thead><tr><th scope="col">台词</th><th scope="col">首批</th><th scope="col">起播</th><th scope="col">生成完成</th><th scope="col">断续</th></tr></thead>
+          <tbody id="runs"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
