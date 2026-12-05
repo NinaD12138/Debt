@@ -10,6 +10,11 @@ import { createSynthesizer, VoiceError } from './tts.js';
 
 const projectDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rules = JSON.parse(readFileSync(path.join(projectDir, 'data/rules.json'), 'utf8'));
+const transitions = {
+  paid: { line: "All right, I get it. I'll pay now. Just keep your voice down, will you?", emotion: 'scared' },
+  door_open: { line: "All right, hang on. Let me get the door. This latch always sticks.", emotion: 'calm' }
+};
+const normalizeDialogue = text => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const ENDINGS = ['police', 'slammed', 'paid', 'kicked'];
 
 function validText(value) {
@@ -21,7 +26,6 @@ function readState(value) {
   if (!value || ![1, 2].includes(value.stage)) return null;
   const { stage, turn, stageTurn, trust, fear, history, ending = null } = value;
   if (![turn, stageTurn, trust, fear].every(n => Number.isSafeInteger(n) && n >= 0)) return null;
-  if (stage === 2 && stageTurn > rules.stage2.maxTurns) return null;
   if (stage === 1 && fear !== 0) return null;
   if (ending !== null && !ENDINGS.includes(ending)) return null;
   if (!Array.isArray(history) || !history.every(entry => entry &&
@@ -48,23 +52,28 @@ export function createApp({ judgeTurn = judge, writeTurn = logTurn, speak = crea
 
     const start = Date.now();
     const text = req.body.text.trim();
-    const { score, line, emotion, fallbackReason } = await judgeTurn(before, text);
+    const judgment = await judgeTurn(before, text);
+    const { score, assessment, fallbackReason } = judgment;
 
     // Model failed: the turn is void and the state is returned unchanged.
     if (fallbackReason) {
       res.set('X-Debt-Dialogue-Status', fallbackReason);
       await writeTurn({ stage: before.stage, turn: before.turn, text, fallbackReason, elapsedMs: Date.now() - start });
-      return res.json({ state: before, score: null, line, emotion, events: [], ending: null, void: true });
+      return res.json({ state: before, score: null, line: judgment.line, emotion: judgment.emotion, events: [], ending: null, void: true });
     }
 
     const openingGreeting = before.stage === 1 && before.turn === 0 && /^(hi|hello)[.!?]*$/i.test(text);
-    const result = step(before, openingGreeting ? 2 : score, rules);
+    const normalized = normalizeDialogue(text);
+    const repeated = before.stage === 1 && normalized && before.history.some(entry =>
+      entry.who === 'player' && normalizeDialogue(entry.text) === normalized);
+    const result = step(before, openingGreeting ? 2 : repeated ? -5 : score, rules);
+    const { line, emotion } = transitions[result.ending ?? result.events[0]] ?? judgment;
     const state = { ...result.state, ending: result.ending };
     state.history = [...before.history, { who: 'player', text }, { who: 'npc', text: line }]
       .slice(-rules.historyLines);
 
     await writeTurn({
-      stage: before.stage, turn: state.turn, text, rawScore: score, score: result.score,
+      stage: before.stage, turn: state.turn, text, assessment, rawScore: score, score: result.score,
       trustBefore: before.trust, trustAfter: state.trust, fearBefore: before.fear, fearAfter: state.fear,
       line, emotion, events: result.events, ending: result.ending, elapsedMs: Date.now() - start
     });

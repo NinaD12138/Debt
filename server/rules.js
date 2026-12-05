@@ -28,13 +28,9 @@ export function step(state, rawScore, rules) {
   } else {
     const r = rules.stage2;
     score = clamp(rawScore, r.scoreMin, r.scoreMax);
-    s.fear += score;
+    s.fear = Math.max(0, Math.min(r.payAt, s.fear + score));
     if (s.fear >= r.payAt) {
       ending = "paid";
-    } else if (s.stageTurn === r.checkAtTurn && s.fear < r.policeBelow) {
-      ending = "police";
-    } else if (s.stageTurn >= r.maxTurns) {
-      ending = "kicked";
     }
   }
 

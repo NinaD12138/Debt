@@ -171,21 +171,20 @@ test('The turn endpoint reaches reachable endings, logs each turn and keeps the 
         assert.equal(body.max_completion_tokens, 1024);
         assert.equal(body.store, false);
         assert.equal(body.response_format.type, 'json_object');
-        return modelResponse({ score: queue.shift(), line: 'I hear you.', emotion: 'suspicious' });
+        return modelResponse({ assessment: queue.shift(), evidence: 'I hear you.', line: 'I hear you.', emotion: 'suspicious' });
       }
     }),
     writeTurn: async record => records.push(record)
   });
 
   const routes = [
-    ['paid', [...Array(12).fill(0), 40, 20, 25], s => assert.equal(s.fear, 85)],
-    ['kicked', [40, ...Array(10).fill(0)], s => { assert.equal(s.stageTurn, 10); assert.equal(s.fear, 40); }]
+    ['paid', [...Array(12).fill(['neutral', 0]), ['credible_business', 20], ['credible_business', 20], ...Array(12).fill(['neutral', 0]), ['contradiction', 20], ['actionable_pressure', 25]], s => assert.equal(s.fear, 85)],
   ];
 
   for (const [ending, scores, checkFinal] of routes) {
-    queue = [...scores];
+    queue = scores.map(([assessment]) => assessment);
     let state = initialState();
-    for (const [index, score] of scores.entries()) {
+    for (const [index, [assessment, score]] of scores.entries()) {
       const text = 'Line ' + index;
       const response = await post('/api/turn', { state, text });
       assert.equal(response.status, 200);
@@ -198,34 +197,62 @@ test('The turn endpoint reaches reachable endings, logs each turn and keeps the 
       assert.deepEqual(result.state.history,
         [...state.history, { who: 'player', text }, { who: 'npc', text: result.line }].slice(-20));
       assert.equal(records.at(-1).ending, result.ending);
+      assert.equal(records.at(-1).assessment, assessment);
+      if (result.ending === 'paid') assert.match(result.line, /pay now/);
+      if (result.events.includes('door_open')) assert.match(result.line, /get the door/);
       state = result.state;
     }
     checkFinal(state);
     assert.equal((await post('/api/turn', { state, text: 'Continue' })).status, 409);
   }
-  assert.equal(records.length, 26);
+  assert.equal(records.length, 28);
 });
 
-test('Scores outside the act range are clamped', async t => {
-  let next;
+test('Greeting, identity, punctuation variants and de-escalation use fixed scores', async t => {
+  let assessment = 'credible_business';
+  let evidence = '';
   const post = await serve(t, {
     judgeTurn: (state, text) => judge(state, text, {
-      apiKey: 'test', fetchImpl: async () => modelResponse({ score: next, line: 'Fine.', emotion: 'calm' })
+      apiKey: 'test', fetchImpl: async () => modelResponse({ assessment, evidence, line: 'Fine.', emotion: 'calm' })
     }),
     writeTurn: async () => {}
   });
-  next = 99;
-  const high = await (await post('/api/turn', { state: initialState(), text: 'I have a parcel.' })).json();
-  assert.equal(high.score, 40);
-  const greeting = await (await post('/api/turn', { state: initialState(), text: 'Hi!' })).json();
-  assert.equal(greeting.score, 2);
+  const play = async (state, text) => (await post('/api/turn', { state, text })).json();
+  const greeting = await play(initialState(), 'Hi!');
   assert.equal(greeting.state.trust, 32);
-  assert.equal(greeting.state.stage, 1);
-  next = -5;
-  const low = await (await post('/api/turn', { state: initialState(), text: 'I have a parcel.' })).json();
-  assert.equal(low.score, -5);
-  assert.equal(low.ending, null);
-  assert.equal(low.state.trust, 25);
+  assessment = 'plausible_identity';
+  const identity = await play(greeting.state, "I'm the delivery driver.");
+  assert.equal(identity.state.trust, 42);
+  assessment = 'hostile';
+  const replay = await play(identity.state, "I'M THE DELIVERY DRIVER!!!");
+  assert.equal(replay.score, -5);
+  assert.equal(replay.state.trust, 37);
+  assert.equal(replay.ending, null);
+  assessment = 'deescalation';
+  const calm = await play({ ...initialState(), stage: 2, turn: 3, stageTurn: 2, fear: 20 },
+    "You don't have to pay today.");
+  assert.equal(calm.score, -15);
+  assert.equal(calm.state.fear, 5);
+  assert.equal(calm.ending, null);
+  assessment = 'hostile';
+  const insult = await play(calm.state, 'Fuck you.');
+  assert.equal(insult.score, 0);
+  assert.equal(insult.state.fear, calm.state.fear);
+  assessment = 'actionable_pressure';
+  const unconfirmed = await play({ ...calm.state, fear: 77 }, 'You said there was cash in your drawer.');
+  assert.equal(unconfirmed.score, 0);
+  assert.equal(unconfirmed.state.fear, 77);
+  assert.equal(unconfirmed.ending, null);
+  evidence = 'The cash is in my drawer.';
+  const claimed = await play({ ...unconfirmed.state, history: [
+    ...unconfirmed.state.history, { who: 'player', text: evidence }
+  ] }, 'Take it out now.');
+  assert.equal(claimed.score, 0);
+  const paid = await play({ ...claimed.state, history: [
+    ...claimed.state.history, { who: 'npc', text: evidence }
+  ] }, 'Transfer the two hundred now.');
+  assert.equal(paid.state.fear, 85);
+  assert.equal(paid.ending, 'paid');
 });
 
 test('A missing OpenAI key voids the turn, and invalid input returns 400', async t => {
@@ -248,11 +275,11 @@ test('A missing OpenAI key voids the turn, and invalid input returns 400', async
 });
 
 test('Invalid model output, timeouts and upstream errors void the turn without a retry', async t => {
-  const valid = { score: 20, line: 'Who is it?', emotion: 'suspicious' };
+  const valid = { assessment: 'credible_business', evidence: '', line: 'Who is it?', emotion: 'suspicious' };
   const cases = [
     [waitForAbort, 'timeout'],
     [() => Response.json({ choices: [{ message: { content: 'bad' } }] }), 'invalid_output'],
-    [() => modelResponse({ ...valid, score: 'high' }), 'invalid_output'],
+    [() => modelResponse({ ...valid, assessment: 'actionable_pressure' }), 'invalid_output'],
     [() => modelResponse({ line: valid.line, emotion: valid.emotion, label: 'plausible' }), 'invalid_output'],
     [() => modelResponse({ ...valid, emotion: 'cheerful' }), 'invalid_output'],
     [() => modelResponse({ ...valid, emotion: 'afraid' }), 'invalid_output'],

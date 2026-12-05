@@ -51,10 +51,10 @@ const cases = [
     assert.equal(r.state.fear, 85);
     assert.equal(r.ending, "paid");
   }],
-  ["kicked after ten open-door turns", [40, ...Array(10).fill(0)], (r) => {
-    assert.equal(r.state.stageTurn, 10);
-    assert.equal(r.state.fear, 40);
-    assert.equal(r.ending, "kicked");
+  ["can pay after more than ten open-door turns", [40, ...Array(12).fill(0), 20, 25], (r) => {
+    assert.equal(r.state.stageTurn, 14);
+    assert.equal(r.state.fear, 85);
+    assert.equal(r.ending, "paid");
   }],
   ["out-of-range scores are clamped", [99], (r) => assert.equal(r.score, 40)],
   ["non-number score counts as minimum", ["abc"], (r) => {

@@ -55,7 +55,7 @@ The backend README and `data/rules.json` are the source of truth. In short:
 | Act | Turns | Score per turn | Outcome |
 |---|---|---|---|
 | 1, door closed | unlimited | trust -20 to +40 | 70 or higher opens the door |
-| 2, door open | up to 10 open-door turns | fear +0 to +30 | 85 or higher → **paid**; below 15 after 3 turns of Act 2 → **police**; tenth open-door turn → **kicked** |
+| 2, door open | unlimited | fear -15 to +25 | 85 or higher → **paid** |
 
 The meter on the right shows trust in Act 1 and fear in Act 2. The green tick is the goal (70 / 85), the white tick in Act 2 marks the police check at 15. These numbers are copied in `METER` in `game.js`; update them if the rules change.
 

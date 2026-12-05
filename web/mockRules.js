@@ -4,8 +4,8 @@
 // so keep these in sync when the rules change there.
 (function (root) {
   const R = {
-    stage1: { scoreMin: -20, scoreMax: 40, initialTrust: 30, openAt: 70 },
-    stage2: { maxTurns: 10, scoreMin: 0, scoreMax: 30, initialFear: 40, payAt: 85, checkAtTurn: 3, policeBelow: 15 },
+    stage1: {scoreMin: -20, scoreMax: 40, initialTrust: 30, openAt: 70},
+    stage2: {scoreMin: -15, scoreMax: 30, initialFear: 40, payAt: 85},
     historyLines: 20
   };
 
@@ -24,10 +24,8 @@
     } else {
       const r = rules.stage2;
       score = clamp(rawScore, r.scoreMin, r.scoreMax);
-      s.fear += score;
+      s.fear = Math.max(0, Math.min(r.payAt, s.fear + score));
       if (s.fear >= r.payAt) ending = "paid";
-      else if (s.stageTurn === r.checkAtTurn && s.fear < r.policeBelow) ending = "police";
-      else if (s.stageTurn >= r.maxTurns) ending = "kicked";
     }
     return { state: s, score, events, ending };
   }
@@ -44,8 +42,9 @@
                                        ["Seriously? Fine, let me put my shoes on.", "calm"]] },
     unconvincing: { score: 4, lines: [["Who is it? Speak up!", "suspicious"], ["I don't know you. Get lost.", "angry"]] },
     // Act 2: fear 0–30
-    soft:  { score: 5,  lines: [["I never said I wouldn't pay. Things are just tight right now.", "calm"],
+    soft:  { score: 0,  lines: [["I never said I wouldn't pay. Things are just tight right now.", "calm"],
                                 ["Come on... it's not easy for me either.", "calm"]] },
+    cooling: { score: -15, lines: [["All right. I can breathe for a minute.", "calm"]] },
     hard:  { score: 20, lines: [["Hey, don't do anything crazy... let me think.", "scared"],
                                 ["Just don't tell my wife, okay?", "scared"]] },
     heavy: { score: 30, lines: [["Okay, okay! I'll get you something by Friday!", "scared"],
@@ -61,6 +60,7 @@
       if (/property|management|delivery|package|gas|water|leak|plumb|meter|maintenance|committee|award|landlord/.test(t)) return "convincing";
       return "unconvincing";
     }
+    if (/不用还|no need to pay|don.t have to pay|take your time/.test(t)) return "cooling";
     if (/son|kid|child|daughter|smash|break|hurt|burn|beat|court|sue/.test(t)) return "heavy";
     if (/deadline|today|wife|neighbo|expose|last chance|right now|everyone/.test(t)) return "hard";
     return "soft";

@@ -7,6 +7,15 @@ const rules = readJson('../data/rules.json');
 const template = readFileSync(new URL('../data/prompt.txt', import.meta.url), 'utf8');
 
 export const DIALOGUE_MODEL = process.env.DIALOGUE_MODEL || 'gpt-6.2-sol';
+const scoreByStage = {
+  1: new Map([
+    ['hostile', -10], ['neutral', 0], ['greeting', 2],
+    ['plausible_identity', 10], ['credible_business', 20], ['corroborating_detail', 10]
+  ]),
+  2: new Map([
+    ['deescalation', -15], ['hostile', 0], ['neutral', 0], ['contradiction', 20], ['actionable_pressure', 25]
+  ])
+};
 const emotions = ['suspicious', 'calm', 'scared', 'angry'];
 
 function validSpokenLine(text) {
@@ -55,12 +64,18 @@ export async function judge(state, text, {
     }
     const payload = await response.json();
     const reply = JSON.parse(payload?.choices?.[0]?.message?.content);
-    // rules.js clamps the score to the stage's range; here we only require a number.
-    if (!reply || Object.keys(reply).length !== 3 || typeof reply.score !== 'number' || !Number.isFinite(reply.score) ||
+    if (!reply || Object.keys(reply).length !== 4 || typeof reply.evidence !== 'string' || !scoreByStage[state.stage]?.has(reply.assessment) ||
         !emotions.includes(reply.emotion) || !validSpokenLine(reply.line)) {
       return fallback('invalid_output');
     }
-    return { score: reply.score, line: reply.line.trim(), emotion: reply.emotion, fallbackReason: null };
+    let assessment = reply.assessment;
+    if (state.stage === 2 && scoreByStage[2].get(assessment) > 0) {
+      const evidence = reply.evidence.trim().toLowerCase();
+      const supported = evidence.length >= 8 && state.history.slice(-rules.historyLines).some(entry =>
+        entry.who === 'npc' && entry.text.toLowerCase().includes(evidence));
+      if (!supported) assessment = 'neutral';
+    }
+    return { score: scoreByStage[state.stage].get(assessment), assessment, line: reply.line.trim(), emotion: reply.emotion, fallbackReason: null };
   } catch (error) {
     if (signal.aborted) return fallback('timeout');
     return fallback(error instanceof SyntaxError ? 'invalid_output' : 'request_failed');
