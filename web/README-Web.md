@@ -54,10 +54,10 @@ The backend README and `data/rules.json` are the source of truth. In short:
 
 | Act | Turns | Score per turn | Outcome |
 |---|---|---|---|
-| 1, door closed | at most 3 | trust +10 to +40 | 50 or higher opens the door; below 25 → **police**; 3 turns without opening → **slammed** |
-| 2, door open | up to turn 10 | fear +0 to +30 | 60 or higher → **paid**; below 15 after 3 turns of Act 2 → **police**; turn 10 → **kicked** |
+| 1, door closed | at most 3 | trust -20 to +40 | 70 or higher opens the door; below 25 → **police**; 3 turns without opening → **slammed** |
+| 2, door open | up to turn 10 | fear +0 to +30 | 85 or higher → **paid**; below 15 after 3 turns of Act 2 → **police**; turn 10 → **kicked** |
 
-The meter on the right shows trust in Act 1 and fear in Act 2. The green tick is the goal (50 / 60), the white tick the police line (25 / 15). These numbers are copied in `METER` in `game.js`; update them if the rules change.
+The meter on the right shows trust in Act 1 and fear in Act 2. The green tick is the goal (70 / 85), the white tick the police line (25 / 15). These numbers are copied in `METER` in `game.js`; update them if the rules change.
 
 ## API contract
 

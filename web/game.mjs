@@ -87,7 +87,10 @@ document.querySelector('.debt-intro-stage').focus({preventScroll:true});
 
 async function post(route,body,signal) {
   const res=await fetch(route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal});
-  if(!res.ok) throw new Error('HTTP '+res.status);
+  if(!res.ok) {
+    const detail=await res.json().catch(()=>({}));
+    throw new Error(detail.error || 'HTTP '+res.status);
+  }
   return res;
 }
 async function getVoice(stage,line,signal) {
@@ -99,6 +102,7 @@ async function getVoice(stage,line,signal) {
     return buffer;
   } catch(error) {
     if(signal.aborted) throw error;
+    console.warn('Stage '+stage+' TTS unavailable:',error.message);
     report(window.speechSynthesis?'Using the browser voice.':'NPC voice is unavailable. Showing subtitles.');
     return null;
   }
@@ -122,13 +126,13 @@ function speak(buffer,id) {
   screen.rigSpeech(id,()=>audioContext.currentTime-start,createSpeechMeter(analyser));
   return done;
 }
-function browserVoice(line) {
+function browserVoice(line,stage) {
   if(muted || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return null;
   const utterance=new SpeechSynthesisUtterance(line);
-  utterance.lang='en-US';
+  window.Voice.configureUtterance(utterance,stage);
   return new Promise(resolve=>{
     const finish=()=>{clearTimeout(timer);resolve();};
-    const timer=setTimeout(()=>{speechSynthesis.cancel();finish();},Math.min(30000,line.length*110+2500));
+    const timer=setTimeout(()=>{speechSynthesis.cancel();finish();},Math.max(10000,line.length*150+3000));
     utterance.onend=utterance.onerror=finish;
     speechSynthesis.speak(utterance);
   });
@@ -168,8 +172,9 @@ async function submitTurn(text,recorded=null) {
     const expired=new Promise((_,reject)=>controller.signal.addEventListener('abort',()=>reject(controller.signal.reason),{once:true}));
     const [voice]=await Promise.race([waitForVoice,expired]);
     controller.signal.throwIfAborted();
-    const performance=screen.clip(id,{loop:Boolean(voice),fallback:act===1?closed:open,silent:true});
-    const spoken=voice?speak(voice,id):(browserVoice(response.line) ?? performance);
+    const browserSpeech=voice ? null : browserVoice(response.line,act);
+    const performance=screen.clip(id,{loop:Boolean(voice || browserSpeech),fallback:act===1?closed:open,silent:true});
+    const spoken=voice?speak(voice,id):(browserSpeech ?? performance);
     screen.panel.addNPC(response.line);
     state=response.state;
     logTurn(text,response);

@@ -41,8 +41,8 @@
   // ★ Rule numbers used only for the meter display. The server's data/rules.json is the source of truth;
   //   keep these in sync if the thresholds change there.
   const METER = {
-    1: { label: "Trust", key: "trust", max: 100, low: 25, high: 50, turns: 3 },   // below 25 → police, 50 or higher → door opens
-    2: { label: "Fear",  key: "fear",  max: 100, low: 15, high: 60, turns: 10 }   // 60 or higher → paid, below 15 after 3 turns → police
+    1: { label: "Trust", key: "trust", max: 100, low: 25, high: 70, turns: 3 },   // below 25 → police, 70 or higher → door opens
+    2: { label: "Fear",  key: "fear",  max: 100, low: 15, high: 85, turns: 10 }   // 85 or higher → paid, below 15 after 3 turns → police
   };
 
   // Emotions: the frontend accepts English values or the original Chinese ones from the API contract
@@ -288,7 +288,7 @@
       renderMeter();                     // the meter still shows this act; the act switch happens after door_open
       renderDebug();
       // Help players read the meter in Act 2
-      if (prevStage === 2 && before.fear <= 60 && state.fear > 60 && !res.ending) showMood("He's starting to cave", "green");
+      if (prevStage === 2 && before.fear <= 75 && state.fear > 75 && !res.ending) showMood("He's starting to cave", "green");
     };
 
     animStage = prevStage;
