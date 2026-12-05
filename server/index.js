@@ -37,6 +37,8 @@ export function createApp({ judgeTurn = judge, writeTurn = logTurn, speak = crea
   app.disable('x-powered-by');
   app.use(express.json({ limit: '64kb' }));
 
+  app.get('/api/rules', (_req, res) => res.json(rules));
+
   app.post('/api/turn', async (req, res) => {
     const before = readState(req.body?.state);
     if (!before || !validText(req.body?.text)) {
@@ -50,6 +52,7 @@ export function createApp({ judgeTurn = judge, writeTurn = logTurn, speak = crea
 
     // Model failed: the turn is void and the state is returned unchanged.
     if (fallbackReason) {
+      res.set('X-Debt-Dialogue-Status', fallbackReason);
       await writeTurn({ stage: before.stage, turn: before.turn, text, fallbackReason, elapsedMs: Date.now() - start });
       return res.json({ state: before, score: null, line, emotion, events: [], ending: null, void: true });
     }
@@ -101,7 +104,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const port = Number(process.env.PORT || 3000);
   const server = createApp().listen(port, '127.0.0.1', () => {
     console.log('Debt is running at http://localhost:' + port);
-    if (!process.env.OPENAI_API_KEY) console.warn('No OpenAI key is configured. Every turn will come back as "What?".');
+    if (!process.env.OPENAI_API_KEY) console.warn('No OpenAI key is configured. Set OPENAI_API_KEY and restart to enable dialogue.');
   });
   server.on('error', error => {
     console.error('Could not start the server.', error.code || error.message);

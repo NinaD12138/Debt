@@ -1,0 +1,6 @@
+.debt-intro-stage{position:relative;appearance:none;border:0;width:100%;aspect-ratio:16/9;display:block;padding:0;margin:0;overflow:hidden;background:#252b24;color:#f4e9ca;cursor:pointer;font-family:system-ui,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.debt-intro-stage:focus-visible{outline:3px solid #ebb268;outline-offset:3px}
+.debt-intro-stage:disabled{cursor:default;opacity:1}
+.debt-intro-stage video,.debt-intro-still{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.debt-intro-still{position:absolute;inset:0}
+.debt-intro-still[hidden]{display:none}

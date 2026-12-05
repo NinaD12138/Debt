@@ -1,0 +1,577 @@
+{
+  "project": "讨债人",
+  "date": "2026-12-05",
+  "groups": [
+    {
+      "id": "A01",
+      "name": "英文七幕序章",
+      "directory": "A01 英文七幕序章",
+      "description": "从催债人上门到领取工牌。点击画面推进，英文字幕已入画，七幕均带声音。",
+      "documentation": [
+        "A01 英文七幕序章/README.md"
+      ],
+      "previews": [
+        "A01 英文七幕序章/preview.html"
+      ],
+      "modules": [
+        "A01 英文七幕序章/web/debt-intro.mjs"
+      ],
+      "tracks": [
+        {
+          "name": "催债人上门",
+          "file": "A01 英文七幕序章/web/assets/video/intro_home_visit.mp4",
+          "seconds": 2.52
+        },
+        {
+          "name": "杯子被砸碎",
+          "file": "A01 英文七幕序章/web/assets/video/intro_home_smash.mp4",
+          "seconds": 2.42
+        },
+        {
+          "name": "主角倒地",
+          "file": "A01 英文七幕序章/web/assets/video/intro_home_fall.mp4",
+          "seconds": 2.67
+        },
+        {
+          "name": "负债街头",
+          "file": "A01 英文七幕序章/web/assets/video/intro_01_debt.mp4",
+          "seconds": 1.37
+        },
+        {
+          "name": "看到招聘启事",
+          "file": "A01 英文七幕序章/web/assets/video/intro_02_advert.mp4",
+          "seconds": 1.47
+        },
+        {
+          "name": "揭下广告",
+          "file": "A01 英文七幕序章/web/assets/video/intro_03_peel.mp4",
+          "seconds": 1.62
+        },
+        {
+          "name": "领取工牌",
+          "file": "A01 英文七幕序章/web/assets/video/intro_04_hired.mp4",
+          "seconds": 2.07
+        }
+      ]
+    },
+    {
+      "id": "B04",
+      "name": "组屋门前 · 横版",
+      "directory": "B04 组屋门前 · 横版",
+      "description": "1920 × 1080，门牌、百叶窗、墙面告示和拖鞋可单独调用。",
+      "documentation": [
+        "B04 组屋门前 · 横版/apartment-hall-wide/README.md"
+      ],
+      "previews": [
+        "B04 组屋门前 · 横版/apartment-hall-wide/preview.html"
+      ],
+      "modules": [
+        "B04 组屋门前 · 横版/apartment-hall-wide/scene-rig.mjs"
+      ],
+      "tracks": []
+    },
+    {
+      "id": "B07",
+      "name": "开门静景 · 胡子小人",
+      "directory": "B07 开门静景 · 胡子小人",
+      "description": "上色后的胡子小人站在门槛内，含闭门、开门、空景和角色图。",
+      "documentation": [
+        "B07 开门静景 · 胡子小人/coloured-doorway/README.md"
+      ],
+      "previews": [
+        "B07 开门静景 · 胡子小人/coloured-doorway/preview.html"
+      ],
+      "modules": [
+        "B07 开门静景 · 胡子小人/coloured-doorway/entry-scene.mjs",
+        "B07 开门静景 · 胡子小人/coloured-doorway/scene-rig.mjs"
+      ],
+      "tracks": []
+    },
+    {
+      "id": "C02",
+      "name": "弹性木门 · 敲击",
+      "directory": "C02 弹性木门 · 敲击",
+      "description": "木门连续敲三下，每下敲击声与门板回弹同步。",
+      "documentation": [
+        "C02 弹性木门 · 敲击/接入说明.md"
+      ],
+      "previews": [
+        "C02 弹性木门 · 敲击/preview.html"
+      ],
+      "modules": [
+        "C02 弹性木门 · 敲击/web/door-knock.mjs"
+      ],
+      "tracks": [
+        {
+          "name": "木门连敲三下",
+          "file": "C02 弹性木门 · 敲击/web/assets/video/door_knock.mp4",
+          "seconds": 2.0
+        },
+        {
+          "name": "三下木门敲击声",
+          "file": "C02 弹性木门 · 敲击/web/assets/audio/three-knocks.wav",
+          "seconds": 2.0
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "name": "门内说话 · 轻幅缩放",
+      "directory": "C03 门内说话 · 轻幅缩放",
+      "description": "木门随说话轻微放大、缩小，叠有可独立调用的声线。",
+      "documentation": [
+        "C03 门内说话 · 轻幅缩放/接入说明.md"
+      ],
+      "previews": [
+        "C03 门内说话 · 轻幅缩放/preview.html"
+      ],
+      "modules": [
+        "C03 门内说话 · 轻幅缩放/web/door-speech.mjs"
+      ],
+      "tracks": [
+        {
+          "name": "轻幅缩放",
+          "file": "C03 门内说话 · 轻幅缩放/web/assets/video/door_speech.mp4",
+          "seconds": 3.8
+        }
+      ]
+    },
+    {
+      "id": "C05",
+      "name": "走近 3-07 · 第一视角",
+      "directory": "C05 走近 3-07 · 第一视角",
+      "description": "带脚步声的第一视角走廊，含可单独导出的脚步音轨。与 C01 的跟随镜头可对比。",
+      "documentation": [
+        "C05 走近 3-07 · 第一视角/接入说明.md"
+      ],
+      "previews": [
+        "C05 走近 3-07 · 第一视角/preview.html"
+      ],
+      "modules": [
+        "C05 走近 3-07 · 第一视角/web/door-approach.mjs"
+      ],
+      "tracks": [
+        {
+          "name": "第一视角走近门口",
+          "file": "C05 走近 3-07 · 第一视角/web/assets/video/door_approach.mp4",
+          "seconds": 5.6
+        },
+        {
+          "name": "独立脚步声",
+          "file": "C05 走近 3-07 · 第一视角/web/assets/audio/door_approach_footsteps.wav",
+          "seconds": 5.6
+        }
+      ]
+    },
+    {
+      "id": "E03",
+      "name": "门槛内说话与眨眼",
+      "directory": "E03 门槛内说话与眨眼",
+      "description": "人物叉腰站在门内，含说话、眨眼两段视频和透明动图，可载入配音。",
+      "documentation": [
+        "E03 门槛内说话与眨眼/接入说明.md"
+      ],
+      "previews": [
+        "E03 门槛内说话与眨眼/preview.html"
+      ],
+      "modules": [
+        "E03 门槛内说话与眨眼/web/actor-blink.mjs",
+        "E03 门槛内说话与眨眼/web/actor-speech-rig.mjs",
+        "E03 门槛内说话与眨眼/web/actor-speech-time.mjs",
+        "E03 门槛内说话与眨眼/web/actor-speech.mjs"
+      ],
+      "tracks": [
+        {
+          "name": "门槛内说话",
+          "file": "E03 门槛内说话与眨眼/web/assets/video/actor_speech.mp4",
+          "seconds": 3.8
+        },
+        {
+          "name": "眨眼",
+          "file": "E03 门槛内说话与眨眼/web/assets/video/actor_blink.mp4",
+          "seconds": 1.2
+        }
+      ]
+    },
+    {
+      "id": "E04",
+      "name": "表情转怒",
+      "directory": "E04 表情转怒",
+      "description": "在门内从平静转为生气，含表情拆件、透明动画、愤怒定格和视频。",
+      "documentation": [
+        "E04 表情转怒/接入说明.md"
+      ],
+      "previews": [],
+      "modules": [],
+      "tracks": [
+        {
+          "name": "转怒",
+          "file": "E04 表情转怒/web/assets/video/actor_anger_onset.mp4",
+          "seconds": 1.4
+        }
+      ]
+    },
+    {
+      "id": "E05",
+      "name": "摔门退场 · 扬尘碎屑",
+      "directory": "E05 摔门退场 · 扬尘碎屑",
+      "description": "角色甩上木门，门框震落灰尘与碎屑。含成片及可独立调用的图层。",
+      "documentation": [
+        "E05 摔门退场 · 扬尘碎屑/接入说明.md"
+      ],
+      "previews": [],
+      "modules": [
+        "E05 摔门退场 · 扬尘碎屑/web/door-slam-projection.mjs",
+        "E05 摔门退场 · 扬尘碎屑/web/door-slam.mjs"
+      ],
+      "tracks": [
+        {
+          "name": "摔门退场",
+          "file": "E05 摔门退场 · 扬尘碎屑/web/assets/video/door_slam.mp4",
+          "seconds": 3.6
+        },
+        {
+          "name": "摔门混音",
+          "file": "E05 摔门退场 · 扬尘碎屑/web/assets/audio/door-slam/door_slam_mix.wav",
+          "seconds": 3.6
+        },
+        {
+          "name": "门扇破风",
+          "file": "E05 摔门退场 · 扬尘碎屑/web/assets/audio/door-slam/door_swing.wav",
+          "seconds": 0.35
+        },
+        {
+          "name": "撞门声",
+          "file": "E05 摔门退场 · 扬尘碎屑/web/assets/audio/door-slam/door_slam.wav",
+          "seconds": 1.26
+        },
+        {
+          "name": "碎屑落地",
+          "file": "E05 摔门退场 · 扬尘碎屑/web/assets/audio/door-slam/falling_debris.wav",
+          "seconds": 2.78
+        }
+      ]
+    },
+    {
+      "id": "F01",
+      "name": "门口遇袭到病房醒来",
+      "directory": "F01 门口遇袭到病房醒来",
+      "description": "9.6 秒有声过场。NPC 在开场 0.06 秒怒哼一声，随后出现小刀。完整过场、三个分镜和 G01 怒哼可分别试看或试听。",
+      "documentation": [
+        "F01 门口遇袭到病房醒来/接入说明.md"
+      ],
+      "previews": [
+        "F01 门口遇袭到病房醒来/preview.html"
+      ],
+      "modules": [
+        "F01 门口遇袭到病房醒来/web/attack-hospital.mjs"
+      ],
+      "tracks": [
+        {
+          "name": "完整过场",
+          "file": "F01 门口遇袭到病房醒来/web/assets/video/attack_to_hospital.mp4",
+          "seconds": 9.6
+        },
+        {
+          "name": "门口遇袭",
+          "file": "F01 门口遇袭到病房醒来/web/assets/video/actor_attack.mp4",
+          "seconds": 3.98
+        },
+        {
+          "name": "送医转场",
+          "file": "F01 门口遇袭到病房醒来/web/assets/video/hospital_transfer.mp4",
+          "seconds": 2.82
+        },
+        {
+          "name": "病房醒来",
+          "file": "F01 门口遇袭到病房醒来/web/assets/video/hospital_wakeup.mp4",
+          "seconds": 2.8
+        },
+        {
+          "name": "G01 怒哼 · 掏刀前",
+          "file": "F01 门口遇袭到病房醒来/web/assets/audio/attack-hospital/cues/actor_grunt.wav",
+          "seconds": 0.55
+        }
+      ]
+    },
+    {
+      "id": "E09",
+      "name": "平静待机 · 呼吸与眨眼",
+      "directory": "E09 平静待机 · 呼吸与眨眼",
+      "description": "门槛内放松站定，胸口和肩膀缓缓起伏，间隔不一地眨眼。12 秒无声循环，含透明人物和可持续变换眨眼间隔的模块。",
+      "documentation": [
+        "E09 平静待机 · 呼吸与眨眼/接入说明.md"
+      ],
+      "previews": [
+        "E09 平静待机 · 呼吸与眨眼/preview.html"
+      ],
+      "modules": [
+        "E09 平静待机 · 呼吸与眨眼/web/actor-blink.mjs",
+        "E09 平静待机 · 呼吸与眨眼/web/actor-idle.mjs",
+        "E09 平静待机 · 呼吸与眨眼/web/actor-speech-rig.mjs"
+      ],
+      "tracks": [
+        {
+          "name": "平静待机 · 呼吸与眨眼",
+          "file": "E09 平静待机 · 呼吸与眨眼/web/assets/video/actor_idle.mp4",
+          "seconds": 12.0
+        }
+      ]
+    },
+    {
+      "id": "E06",
+      "name": "愤怒说话 · 咬牙斥责",
+      "directory": "E06 愤怒说话 · 咬牙斥责",
+      "description": "承接 E04 的怒容。小人在门槛内咬牙开口，重音时探身、挑起胡尖，说完回到原来的愤怒定格。含无声成片、透明动图和配音驱动模块。",
+      "documentation": [
+        "E06 愤怒说话 · 咬牙斥责/接入说明.md"
+      ],
+      "previews": [],
+      "modules": [
+        "E06 愤怒说话 · 咬牙斥责/web/actor-angry-speech.mjs"
+      ],
+      "tracks": [
+        {
+          "name": "愤怒说话",
+          "file": "E06 愤怒说话 · 咬牙斥责/web/assets/video/actor_angry_speech.mp4",
+          "seconds": 4.2
+        }
+      ]
+    },
+    {
+      "id": "E07",
+      "name": "平静交钱 · 递给玩家",
+      "directory": "E07 平静交钱 · 递给玩家",
+      "description": "NPC 从身侧摸出绿钞，伸稳后让玩家接过去，轻轻点头。含成片、独立音轨、纸钞和手部分层。",
+      "documentation": [
+        "E07 平静交钱 · 递给玩家/接入说明.md"
+      ],
+      "previews": [],
+      "modules": [
+        "E07 平静交钱 · 递给玩家/web/payment.mjs"
+      ],
+      "tracks": [
+        {
+          "name": "平静交钱",
+          "file": "E07 平静交钱 · 递给玩家/web/assets/video/npc_payment_calm.mp4",
+          "seconds": 4.4
+        },
+        {
+          "name": "纸钞音效",
+          "file": "E07 平静交钱 · 递给玩家/web/assets/audio/paper_calm.wav",
+          "seconds": 4.4
+        }
+      ]
+    },
+    {
+      "id": "E08",
+      "name": "愤怒交钱 · 争抢绿钞",
+      "directory": "E08 愤怒交钱 · 争抢绿钞",
+      "description": "玩家捏住绿钞后与 NPC 僵持约 2.8 秒。玩家先拉，NPC 拽回，双方再争一次才脱手。含成片、独立音轨与可逐层调用的动作。",
+      "documentation": [
+        "E08 愤怒交钱 · 争抢绿钞/接入说明.md"
+      ],
+      "previews": [],
+      "modules": [
+        "E08 愤怒交钱 · 争抢绿钞/web/payment-tug.mjs",
+        "E08 愤怒交钱 · 争抢绿钞/web/payment.mjs"
+      ],
+      "tracks": [
+        {
+          "name": "愤怒交钱 · 拉扯版",
+          "file": "E08 愤怒交钱 · 争抢绿钞/web/assets/video/npc_payment_angry.mp4",
+          "seconds": 6.4
+        },
+        {
+          "name": "拉扯纸钞音效",
+          "file": "E08 愤怒交钱 · 争抢绿钞/web/assets/audio/paper_angry.wav",
+          "seconds": 6.4
+        }
+      ]
+    },
+    {
+      "id": "J01",
+      "name": "右墙对话框 · 交互版",
+      "directory": "J01 右墙对话框 · 交互版",
+      "description": "走到门前后显示聊天框，NPC 平静、愤怒或恐惧时保留对话和草稿。开始掏钱、摔门、遇袭送医或结算时立即收起。",
+      "documentation": [
+        "J01 右墙对话框 · 交互版/PNG图层说明.md",
+        "J01 右墙对话框 · 交互版/接入说明.md"
+      ],
+      "previews": [
+        "J01 右墙对话框 · 交互版/preview.html"
+      ],
+      "modules": [
+        "J01 右墙对话框 · 交互版/web/wall-dialogue.js"
+      ],
+      "tracks": []
+    },
+    {
+      "id": "I01",
+      "name": "收款成功 · 结算收据",
+      "directory": "I01 收款成功 · 结算收据",
+      "description": "绿钞落在账台，本次实收金额跳出后盖上 RECEIVED 章。示范 RM 120.00，可接平静或愤怒交钱，前端可传入实际金额。",
+      "documentation": [
+        "I01 收款成功 · 结算收据/接入说明.md"
+      ],
+      "previews": [
+        "I01 收款成功 · 结算收据/预览.html"
+      ],
+      "modules": [
+        "I01 收款成功 · 结算收据/web/settlement.mjs"
+      ],
+      "tracks": [
+        {
+          "name": "收款成功结算",
+          "file": "I01 收款成功 · 结算收据/web/assets/video/collection_receipt.mp4",
+          "seconds": 4.6
+        },
+        {
+          "name": "纸钞、计数与盖章",
+          "file": "I01 收款成功 · 结算收据/web/assets/audio/collection_receipt.wav",
+          "seconds": 4.6
+        }
+      ]
+    },
+    {
+      "id": "E10",
+      "name": "愤怒待机 · 绷肩与眨眼",
+      "directory": "E10 愤怒待机 · 绷肩与眨眼",
+      "description": "NPC 皱眉咬牙，绷起肩膀吸气，目光锁住玩家，偶尔快速眨眼。12 秒无声循环，含透明人物和可持续变换眨眼间隔的模块。",
+      "documentation": [
+        "E10 愤怒待机 · 绷肩与眨眼/接入说明.md"
+      ],
+      "previews": [
+        "E10 愤怒待机 · 绷肩与眨眼/preview.html"
+      ],
+      "modules": [
+        "E10 愤怒待机 · 绷肩与眨眼/web/actor-angry-idle.mjs",
+        "E10 愤怒待机 · 绷肩与眨眼/web/actor-blink.mjs",
+        "E10 愤怒待机 · 绷肩与眨眼/web/actor-speech-rig.mjs"
+      ],
+      "tracks": [
+        {
+          "name": "愤怒待机 · 绷肩与眨眼",
+          "file": "E10 愤怒待机 · 绷肩与眨眼/web/assets/video/actor_angry_idle.mp4",
+          "seconds": 12.0
+        }
+      ]
+    },
+    {
+      "id": "D10",
+      "name": "开门强光 · 秃顶揭晓",
+      "directory": "D10 开门强光 · 秃顶揭晓",
+      "description": "开门先见奶白强光，白光逐渐收向 NPC 额顶。人物偏头，反光扫过、铃音落下，回到平静待机。4.8 秒。",
+      "documentation": [
+        "D10 开门强光 · 秃顶揭晓/接入说明.md"
+      ],
+      "previews": [],
+      "modules": [
+        "D10 开门强光 · 秃顶揭晓/web/glare-entrance.mjs",
+        "D10 开门强光 · 秃顶揭晓/web/star-actor-rig.mjs",
+        "D10 开门强光 · 秃顶揭晓/web/star-door-projection.mjs"
+      ],
+      "tracks": [
+        {
+          "name": "强光收至额顶",
+          "file": "D10 开门强光 · 秃顶揭晓/web/assets/video/door_open_crown_glare.mp4",
+          "seconds": 4.8
+        },
+        {
+          "name": "整段混音",
+          "file": "D10 开门强光 · 秃顶揭晓/web/assets/audio/glare-entrance/mix.wav",
+          "seconds": 4.8
+        },
+        {
+          "name": "开门声",
+          "file": "D10 开门强光 · 秃顶揭晓/web/assets/audio/glare-entrance/door.wav",
+          "seconds": 4.8
+        },
+        {
+          "name": "光晕",
+          "file": "D10 开门强光 · 秃顶揭晓/web/assets/audio/glare-entrance/glare.wav",
+          "seconds": 4.8
+        },
+        {
+          "name": "额顶铃音",
+          "file": "D10 开门强光 · 秃顶揭晓/web/assets/audio/glare-entrance/crown.wav",
+          "seconds": 4.8
+        }
+      ]
+    },
+    {
+      "id": "E11",
+      "name": "恐惧待机 · 收肩与躲闪",
+      "directory": "E11 恐惧待机 · 收肩与躲闪",
+      "description": "NPC 缩起双肩，护住胸口，瞟向门侧后轻颤、眨眼。12 秒无声循环，含整景成片、透明人物和可调幅度的前端模块。",
+      "documentation": [
+        "E11 恐惧待机 · 收肩与躲闪/接入说明.md"
+      ],
+      "previews": [
+        "E11 恐惧待机 · 收肩与躲闪/preview.html"
+      ],
+      "modules": [
+        "E11 恐惧待机 · 收肩与躲闪/web/actor-blink.mjs",
+        "E11 恐惧待机 · 收肩与躲闪/web/actor-fear-idle.mjs",
+        "E11 恐惧待机 · 收肩与躲闪/web/actor-speech-rig.mjs"
+      ],
+      "tracks": [
+        {
+          "name": "恐惧待机",
+          "file": "E11 恐惧待机 · 收肩与躲闪/web/assets/video/actor_fear_idle.mp4",
+          "seconds": 12.0
+        }
+      ]
+    },
+    {
+      "id": "E12",
+      "name": "恐惧说话 · 缩肩应答",
+      "directory": "E12 恐惧说话 · 缩肩应答",
+      "description": "与 E03 共用 3.8 秒三句节奏。NPC 缩肩护胸，胡尖跟着音节起落，停顿时悄悄移开视线。含透明人物和配音驱动模块。",
+      "documentation": [
+        "E12 恐惧说话 · 缩肩应答/接入说明.md"
+      ],
+      "previews": [
+        "E12 恐惧说话 · 缩肩应答/preview.html"
+      ],
+      "modules": [
+        "E12 恐惧说话 · 缩肩应答/web/actor-blink.mjs",
+        "E12 恐惧说话 · 缩肩应答/web/actor-fear-speech.mjs",
+        "E12 恐惧说话 · 缩肩应答/web/actor-speech-rig.mjs",
+        "E12 恐惧说话 · 缩肩应答/web/actor-speech-time.mjs",
+        "E12 恐惧说话 · 缩肩应答/web/actor-whiskers.mjs"
+      ],
+      "tracks": [
+        {
+          "name": "恐惧说话",
+          "file": "E12 恐惧说话 · 缩肩应答/web/assets/video/actor_fear_speech.mp4",
+          "seconds": 3.8
+        }
+      ]
+    },
+    {
+      "id": "C07",
+      "name": "报警后第一人称逃跑",
+      "directory": "C07-报警后第一人称逃跑",
+      "description": "第一幕或第二幕触发 police 时，玩家转身跑下楼梯。",
+      "documentation": [
+        "C07-报警后第一人称逃跑/接入说明.md"
+      ],
+      "previews": [
+        "C07-报警后第一人称逃跑/preview.html"
+      ],
+      "modules": [
+        "C07-报警后第一人称逃跑/web/doorway-escape.js"
+      ],
+      "tracks": [
+        {
+          "name": "走廊逃跑",
+          "file": "C07-报警后第一人称逃跑/web/assets/video/player_escape.mp4",
+          "seconds": 6
+        }
+      ]
+    }
+  ],
+  "flowPreview": "J01 右墙对话框 · 交互版/preview.html",
+  "instructions": "给Codex的合并指令.md"
+}

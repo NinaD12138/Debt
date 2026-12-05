@@ -1,0 +1,65 @@
+{
+  "sampleRate": 48000,
+  "channels": 2,
+  "duration": 9.6,
+  "sfx": [
+    {
+      "file": "cues/actor_grunt.wav",
+      "start": 0.06,
+      "duration": 0.55,
+      "source": {
+        "author": "lipalearning",
+        "url": "https://freesound.org/people/lipalearning/sounds/427972/",
+        "license": "CC0-1.0",
+        "excerptStart": 3.19,
+        "excerptEnd": 3.74
+      }
+    },
+    {
+      "file": "cues/blade_appear.wav",
+      "start": 0.24,
+      "duration": 1.05
+    },
+    {
+      "file": "cues/rush_steps.wav",
+      "start": 1.06,
+      "duration": 1.18
+    },
+    {
+      "file": "cues/near_whoosh.wav",
+      "start": 2.035,
+      "duration": 0.218
+    },
+    {
+      "file": "cues/impact.wav",
+      "start": 2.24,
+      "duration": 0.46
+    },
+    {
+      "file": "cues/slow_motion.wav",
+      "start": 2.285,
+      "duration": 1.63
+    },
+    {
+      "file": "cues/police_pass.wav",
+      "start": 4.15,
+      "duration": 2.51
+    },
+    {
+      "file": "cues/ward_air.wav",
+      "start": 6.8,
+      "duration": 2.8
+    }
+  ],
+  "music": {
+    "file": "hospital_theme_loop.wav",
+    "start": 6.8,
+    "loopStart": 0,
+    "loopEnd": 24,
+    "fadeIn": 0.52
+  },
+  "alignedStems": [
+    "attack_sfx.wav",
+    "hospital_music_timeline.wav"
+  ]
+}

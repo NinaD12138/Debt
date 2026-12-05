@@ -1,87 +1,34 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Debt at the Door</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+  <title>Debt · 3-07</title>
+  <link rel="stylesheet" href="./media/A01 英文七幕序章/web/debt-intro.css">
+  <link rel="stylesheet" href="./media/J01 右墙对话框 · 交互版/web/wall-dialogue.css">
+  <link rel="stylesheet" href="./game.css">
 </head>
 <body>
-<div id="app">
-
-  <!-- Title screen -->
-  <section id="title" class="screen active">
-    <div class="bg" data-img="assets/img/title.png"></div>
-    <div class="title-box">
-      <h1>Debt at the Door</h1>
-      <p>The guy in Unit 3-07 owes 80K to a loan shark.<br>Talk your way through the door, then get him to pay up.</p>
-      <button id="btn-start" class="big">Start</button>
-      <p id="mode-tip" class="tip"></p>
-    </div>
-  </section>
-
-  <!-- Game screen (shared by Act 1 and Act 2) -->
-  <section id="play" class="screen">
-    <div id="hallway" class="bg" data-img="assets/img/hallway.png"></div>
-
-    <div id="door" class="sprite placeholder-door" data-img="assets/img/door.png"><span>Door</span></div>
-    <div id="npc" class="sprite placeholder-npc hidden" data-img="assets/img/npc_calm.png"><span>Wang</span></div>
-
-    <!-- Meter: trust in Act 1, fear in Act 2. The two tick marks are the thresholds from data/rules.json
-         (Act 1: 25 police / 60 door opens; Act 2: 15 police check / 85 paid). game.js positions them. -->
-    <div id="meter" data-stage="1">
-      <div id="meter-label">Trust</div>
-      <div class="bar">
-        <div id="meter-fill"></div>
-        <div id="tick-high" class="tick"></div>
-        <div id="tick-low" class="tick"></div>
+  <main id="game">
+    <header><h1>Debt</h1><span id="phase">Prologue</span>
+      <span id="meter" hidden><span id="meter-value"></span><progress aria-label="Progress to goal"></progress></span>
+      <nav aria-label="Playback"><button id="skip" type="button">Skip prologue</button><button id="sound" type="button" aria-pressed="true">Sound on</button></nav>
+    </header>
+    <section id="stage" aria-label="Game scene">
+      <div id="picture">
+        <div id="opening"></div>
+        <img id="still" alt="" hidden>
+        <video id="film" playsinline preload="auto" hidden></video>
+        <canvas id="drawing" hidden></canvas>
       </div>
-      <div id="meter-num">0</div>
-    </div>
-
-    <div id="stage-tip"></div>
-    <div id="mood-tip" class="hidden"></div>
-
-    <div id="subs">
-      <div id="sub-npc"></div>
-      <div id="sub-player"></div>
-    </div>
-
-    <form id="input-row" autocomplete="off">
-      <button type="button" id="btn-mic" title="Voice input">🎤</button>
-      <input id="input" placeholder="Type and press Enter (or tap the mic)">
-      <button type="submit" id="btn-send">Say</button>
-    </form>
-  </section>
-
-  <!-- Ending screen -->
-  <section id="end" class="screen">
-    <div id="end-bg" class="bg"></div>
-    <div class="title-box">
-      <h1 id="end-title"></h1>
-      <p id="end-quote"></p>
-      <p id="end-reason"></p>
-      <button id="btn-again" class="big">Play again</button>
-    </div>
-  </section>
-
-  <!-- Cutscene player: used for the intro, the door opening and the endings; sits above every screen.
-       Click or press Space to skip. -->
-  <video id="cutscene" class="hidden" playsinline></video>
-  <div id="skip-tip" class="hidden">Click or press Space to skip</div>
-
-  <!-- Debug panel: press ` to toggle -->
-  <aside id="debug" class="hidden">
-    <div class="debug-head">
-      Debug panel <button id="btn-export">Export game (JSON)</button>
-    </div>
-    <pre id="debug-state"></pre>
-    <ol id="debug-log"></ol>
-  </aside>
-</div>
-
-<script src="mockRules.js"></script>
-<script src="voice.js"></script>
-<script src="game.js"></script>
+    </section>
+    <div id="result" hidden><h2></h2><button type="button" id="restart">Play again</button></div>
+    <div id="status" role="status"></div>
+  </main>
+  <script src="./media/J01 右墙对话框 · 交互版/web/wall-dialogue.js"></script>
+  <script src="./media/J01 右墙对话框 · 交互版/web/visit-media.js"></script>
+  <aside id="debug" hidden aria-label="Game debug panel"><button id="export" type="button">Export replay</button><pre id="debug-state"></pre></aside>
+  <script src="./mockRules.js"></script>
+  <script type="module" src="./game.mjs"></script>
 </body>
 </html>

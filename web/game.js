@@ -346,7 +346,7 @@
       document.addEventListener("keydown", onKey);
       timer = setTimeout(finish, CUTSCENE_MAX);
       v.muted = false;                           // videos keep their own sound
-      v.src = `assets/video/${name}.mp4`;
+      v.src = name === "door_knock" ? "./media/C02 弹性木门 · 敲击/web/assets/video/door_knock.mp4" : `assets/video/${name}.mp4`;
       v.play().catch(() => {                     // browser blocked sound → retry muted
         v.muted = true;
         v.play().catch(finish);
@@ -425,7 +425,7 @@
     reset();
     show("play");
     Voice.playLoop("ambience");
-    Voice.playSfx("knock");
+    await playCutscene("door_knock");
     if (REPLAY) return runReplay(REPLAY);
     el.input.focus();
   }

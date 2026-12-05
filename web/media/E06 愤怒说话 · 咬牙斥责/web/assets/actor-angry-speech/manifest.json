@@ -1,0 +1,144 @@
+{
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "crop": {
+    "x": 816,
+    "y": 350,
+    "width": 392,
+    "height": 620
+  },
+  "layers": [
+    {
+      "id": "leg_l",
+      "src": "layers/leg_l.png",
+      "x": 879,
+      "y": 859,
+      "pivot": [
+        963.76,
+        871.09
+      ]
+    },
+    {
+      "id": "leg_r",
+      "src": "layers/leg_r.png",
+      "x": 1051,
+      "y": 859,
+      "pivot": [
+        1063.9,
+        871.09
+      ]
+    },
+    {
+      "id": "arm_l",
+      "src": "layers/arm_l.png",
+      "x": 857,
+      "y": 740,
+      "pivot": [
+        970.86,
+        748.29
+      ]
+    },
+    {
+      "id": "torso",
+      "src": "layers/torso.png",
+      "x": 940,
+      "y": 708,
+      "pivot": [
+        1011.34,
+        832.05
+      ]
+    },
+    {
+      "id": "arm_r",
+      "src": "layers/arm_r.png",
+      "x": 1056,
+      "y": 728,
+      "pivot": [
+        1061.77,
+        737.65
+      ]
+    },
+    {
+      "id": "collar",
+      "src": "layers/collar.png",
+      "x": 974,
+      "y": 734,
+      "pivot": [
+        1013.42,
+        755.29
+      ]
+    },
+    {
+      "id": "head",
+      "src": "layers/head.png",
+      "x": 853,
+      "y": 384,
+      "pivot": [
+        1012.76,
+        733.39
+      ]
+    },
+    {
+      "id": "flush",
+      "src": "layers/flush.png",
+      "x": 878,
+      "y": 397
+    },
+    {
+      "id": "creases",
+      "src": "layers/creases.png",
+      "x": 917,
+      "y": 431
+    },
+    {
+      "id": "eye_l",
+      "src": "layers/eye_l.png",
+      "x": 900,
+      "y": 532
+    },
+    {
+      "id": "eye_r",
+      "src": "layers/eye_r.png",
+      "x": 1040,
+      "y": 515
+    },
+    {
+      "id": "brow_l",
+      "src": "layers/brow_l.png",
+      "x": 915,
+      "y": 507
+    },
+    {
+      "id": "brow_r",
+      "src": "layers/brow_r.png",
+      "x": 1028,
+      "y": 490
+    },
+    {
+      "id": "lower_lip",
+      "src": "layers/lower_lip.png",
+      "x": 994,
+      "y": 715
+    },
+    {
+      "id": "mouth",
+      "src": "layers/mouth.png",
+      "x": 956,
+      "y": 670
+    },
+    {
+      "id": "moustache",
+      "src": "layers/moustache.png",
+      "x": 920,
+      "y": 607
+    },
+    {
+      "id": "nose",
+      "src": "layers/nose.png",
+      "x": 951,
+      "y": 586
+    }
+  ]
+}

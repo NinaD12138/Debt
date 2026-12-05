@@ -1,0 +1,49 @@
+{
+  "expression": "angry",
+  "sprites": {
+    "body": {
+      "file": "body.png",
+      "x": 857,
+      "y": 708
+    },
+    "restArm": {
+      "file": "rest-arm.png",
+      "x": 1056,
+      "y": 728
+    },
+    "thumb": {
+      "file": "player-thumb.png",
+      "x": 472,
+      "y": 127
+    },
+    "head": {
+      "file": "angry-head.png",
+      "x": 853,
+      "y": 384
+    },
+    "hold": {
+      "file": "angry-hold.png",
+      "x": 853,
+      "y": 384
+    },
+    "background": {
+      "file": "background.png"
+    },
+    "cash": {
+      "file": "green-notes.png"
+    },
+    "player": {
+      "file": "player-hand.png"
+    },
+    "legs": {
+      "file": "legs.png",
+      "x": 879,
+      "y": 859
+    },
+    "upperBody": {
+      "file": "upperBody.png",
+      "x": 857,
+      "y": 708
+    }
+  }
+}

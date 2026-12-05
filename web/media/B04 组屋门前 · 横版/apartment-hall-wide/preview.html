@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>住户门前 · 场景预览</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#efede3;color:#2d382f;font:15px/1.5 system-ui,"PingFang SC",sans-serif}main{width:min(100% - 36px,1360px);margin:24px auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,230px);gap:28px;align-items:start}.stage{overflow:hidden;border:1px solid #b7bba8;border-radius:8px;background:repeating-conic-gradient(#d9dbcf 0% 25%,#edeee6 0% 50%) 50% / 12px 12px}canvas{display:block;width:100%;height:auto}h1{font-size:24px;letter-spacing:-.04em;margin:12px 0 4px}p{margin:0 0 22px;color:#5f6d62;font-size:13px}label{display:flex;align-items:center;gap:8px;cursor:pointer}input{accent-color:#476b5b}input[type=range]{width:100%;margin:8px 0 16px}#layers{display:grid;gap:7px;margin:8px 0 18px}summary{cursor:pointer}button{font:inherit;font-size:13px;background:#f6f5ef;color:inherit;border:1px solid #a9b2a2;border-radius:5px;padding:5px 14px;cursor:pointer}output{margin-left:auto;font-variant-numeric:tabular-nums}.error{color:#9e4131}@media(max-width:850px){main{grid-template-columns:1fr;gap:12px;max-width:760px}h1{margin-top:0}#layers{grid-template-columns:1fr 1fr}.stage{max-width:100%}}
+</style><main><div class="stage"><canvas width="1920" height="1080" aria-label="马来西亚老式组屋住户门前"></canvas></div>
+<section><h1>住户门前</h1><p>马来西亚老式组屋 · 1920 × 1080</p><label for="angle">开门角度 <output id="value">0°</output></label><input id="angle" type="range" min="0" max="90" value="0"><details><summary>图层显隐</summary><div id="layers"></div></details><button id="reset">复位</button><p class="error" id="status" role="status"></p></section></main>
+<script>
+const spec={"id": "apartment_hall", "canvas": {"width": 1920, "height": 1080}, "nodes": [{"id": "opening", "type": "sprite", "parent": null, "src": "layers/opening.png", "x": 671, "y": 115, "width": 579, "height": 872, "pivot": [960.44, 550.97], "anchor": [289.44, 435.97], "visible": true}, {"id": "hall_wall", "type": "sprite", "parent": null, "src": "layers/hall_wall.png", "x": 0, "y": 0, "width": 1920, "height": 1069, "pivot": [0, 0], "anchor": [0, 0], "visible": true}, {"id": "terrazzo_floor", "type": "sprite", "parent": null, "src": "layers/terrazzo_floor.png", "x": 0, "y": 971, "width": 1920, "height": 109, "pivot": [0, 0], "anchor": [0, -971], "visible": true}, {"id": "wall_notices", "type": "sprite", "parent": null, "src": "layers/wall_notices.png", "visible": true, "x": 1589, "y": 351, "width": 191, "height": 226, "pivot": [1684.5, 464.0], "anchor": [95.5, 113.0]}, {"id": "vent_blocks", "type": "sprite", "parent": null, "src": "layers/vent_blocks.png", "x": 746, "y": 14, "width": 435, "height": 85, "pivot": [963.39, 56.11], "anchor": [217.39, 42.11], "visible": true}, {"id": "louvre_window", "type": "sprite", "parent": null, "src": "layers/louvre_window.png", "x": 321, "y": 213, "width": 302, "height": 399, "pivot": [472.0, 414.0], "anchor": [151.0, 201.0], "visible": true}, {"id": "doorbell_conduit", "type": "sprite", "parent": null, "src": "layers/doorbell_conduit.png", "x": 1284, "y": 0, "width": 100, "height": 564, "pivot": [1334.22, 281.81], "anchor": [50.22, 281.81], "visible": true}, {"id": "unit_number", "type": "sprite", "parent": null, "src": "layers/unit_number.png", "x": 1268, "y": 431, "width": 82, "height": 32, "pivot": [1308.91, 447.19], "anchor": [40.91, 16.19], "visible": true}, {"id": "door_rig", "type": "group", "parent": null, "pivot": [696.79, 598.25]}, {"id": "leaf_rig", "type": "group", "parent": "door_rig", "pivot": [696.79, 598.25]}, {"id": "leaf", "type": "sprite", "parent": "leaf_rig", "src": "layers/leaf.png", "x": 670, "y": 113, "width": 581, "height": 875, "pivot": [696.79, 598.25], "anchor": [26.79, 485.25], "visible": true}, {"id": "grain_upper", "type": "sprite", "parent": "leaf_rig", "src": "layers/grain_upper.png", "x": 759, "y": 320, "width": 48, "height": 167, "pivot": [781.47, 401.83], "anchor": [22.47, 81.83], "visible": true}, {"id": "grain_lower", "type": "sprite", "parent": "leaf_rig", "src": "layers/grain_lower.png", "x": 911, "y": 737, "width": 42, "height": 130, "pivot": [928.73, 805.72], "anchor": [17.73, 68.72], "visible": true}, {"id": "knob", "type": "sprite", "parent": "leaf_rig", "src": "layers/knob.png", "x": 1104, "y": 564, "width": 76, "height": 75, "pivot": [1142.27, 601.93], "anchor": [38.27, 37.93], "visible": true}, {"id": "doormat", "type": "sprite", "parent": null, "src": "layers/doormat.png", "x": 752, "y": 994, "width": 407, "height": 69, "pivot": [955.38, 1028.53], "anchor": [203.38, 34.53], "visible": true}, {"id": "slipper_l", "type": "sprite", "parent": null, "src": "layers/slipper_l.png", "x": 1207, "y": 996, "width": 38, "height": 70, "pivot": [1225.8, 1031.48], "anchor": [18.8, 35.48], "visible": true}, {"id": "slipper_r", "type": "sprite", "parent": null, "src": "layers/slipper_r.png", "x": 1246, "y": 999, "width": 43, "height": 67, "pivot": [1267.56, 1032.75], "anchor": [21.56, 33.75], "visible": true}]};
+async function createRig(spec, baseURL) {
+  const images = new Map();
+  await Promise.all(spec.nodes.filter(node => node.type === 'sprite').map(async node => {
+    const image = new Image();
+    image.src = new URL(node.src, baseURL).href;
+    await image.decode();
+    images.set(node.id, image);
+  }));
+
+  return {
+    width: spec.canvas.width,
+    height: spec.canvas.height,
+    nodes: spec.nodes,
+    // The caller controls clearing and the outer scale. All pose entries are optional.
+    draw(ctx, pose = {}) {
+      const evaluated = new Map();
+      for (const node of spec.nodes) {
+        const parent = evaluated.get(node.parent);
+        const state = pose[node.id] ?? {};
+        const visible = (parent?.visible ?? true) && (state.visible ?? node.visible ?? true);
+        const matrix = parent ? DOMMatrix.fromMatrix(parent.matrix) : new DOMMatrix();
+        const [px, py] = node.pivot;
+        matrix.translateSelf(px + (state.x ?? 0), py + (state.y ?? 0));
+        matrix.rotateSelf(state.rotation ?? 0);
+        matrix.scaleSelf(state.scaleX ?? 1, state.scaleY ?? 1);
+        matrix.translateSelf(-px, -py);
+        evaluated.set(node.id, { matrix, visible });
+        if (!visible || node.type !== 'sprite') continue;
+        ctx.save();
+        ctx.transform(matrix.a, matrix.b, matrix.c, matrix.d, matrix.e, matrix.f);
+        ctx.drawImage(images.get(node.id), node.x, node.y);
+        ctx.restore();
+      }
+    }
+  };
+}
+
+const labels={"opening": "门洞", "hall_wall": "走廊墙面", "terrazzo_floor": "水磨石地面", "wall_notices": "墙上纸告示", "vent_blocks": "通风花砖", "louvre_window": "百叶玻璃窗", "doorbell_conduit": "门铃与明线管", "unit_number": "门牌", "leaf": "木门门扇", "grain_upper": "上木纹", "grain_lower": "下木纹", "knob": "门把手", "doormat": "门前脚垫", "slipper_l": "左拖鞋", "slipper_r": "右拖鞋"};
+async function start(){
+ const rig=await createRig(spec,location.href),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),angle=document.querySelector('#angle'),checks={};
+ for(const n of spec.nodes.filter(n=>n.type==='sprite')){
+  const el=document.createElement('input');el.type='checkbox';el.checked=true;checks[n.id]=el;
+  const lab=document.createElement('label');lab.append(el,labels[n.id]||n.id);document.querySelector('#layers').append(lab);
+ }
+ function draw(){
+  const pose=Object.fromEntries(Object.entries(checks).map(([k,e])=>[k,{visible:e.checked}]));
+  pose.leaf_rig={scaleX:Math.cos(Number(angle.value)*Math.PI/180)};
+  document.querySelector('#value').textContent=angle.value+'°';ctx.clearRect(0,0,canvas.width,canvas.height);rig.draw(ctx,pose);
+ }
+ document.addEventListener('input',draw);document.querySelector('#reset').addEventListener('click',()=>{angle.value=0;Object.values(checks).forEach(c=>c.checked=true);draw()});
+ draw();document.body.dataset.ready='true';
+}
+start().catch(e=>{document.querySelector('#status').textContent='请完整解压素材包，再打开预览。';console.error(e)});
+</script></html>

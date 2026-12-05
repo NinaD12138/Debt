@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>C07 · 报警后逃跑</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.4 system-ui,"PingFang SC",sans-serif;color:#302f26;background:#f4efdd}
+body{margin:0}main{max-width:1120px;margin:0 auto;padding:clamp(20px,4vw,52px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+h1{font:650 clamp(22px,3.7vw,36px)/1.15 "Songti SC",serif;margin:0}h1 small{font:500 .49em ui-monospace,monospace;color:#57685d;margin-right:11px}
+select,button{font:inherit;border:1px solid #a6a38e;background:#fbf8ed;color:#304536;border-radius:5px;padding:8px 12px}
+label{display:flex;gap:9px;align-items:center}select,button{cursor:pointer}button:focus-visible,select:focus-visible{outline:3px solid #ae703a;outline-offset:2px}
+canvas{display:block;width:100%;height:auto;border-radius:5px;background:#211e19}
+footer{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}#replay{background:#324a3e;color:white;border-color:#324a3e}
+#status{margin-left:auto;color:#5d6557}.err{color:#943d28}
+</style>
+</head>
+<body><main>
+<header><h1><small>C07</small>报警后逃跑</h1>
+<label>起始画面<select id="state"><option value="none">直接看逃跑</option><option value="closed">关门</option><option value="calm">开门 · 平静</option><option value="angry">开门 · 愤怒</option><option value="fear">开门 · 恐惧</option></select></label></header>
+<canvas id="screen" width="1920" height="1080" aria-label="玩家转身沿组屋走廊跑向楼梯"></canvas>
+<footer><button id="replay">从头播放</button><button id="mute" aria-pressed="false">试听喘气和脚步声</button><span id="status" role="status"></span></footer>
+</main>
+<script src="web/doorway-escape.js"></script>
+<script>
+const canvas=document.querySelector('#screen'),state=document.querySelector('#state'),statusEl=document.querySelector('#status'),audio=document.querySelector('#mute');
+let gen=0,muted=true;
+const player=DoorwayEscape.createPlayer(canvas,{muted,onEnded(){statusEl.textContent='播放结束'}});
+const stills=new Map();
+async function run(){
+ const g=++gen;player.stop();statusEl.textContent='';
+ try{
+  const key=state.value;let sourceFrame;
+  if(key!=='none'){
+   if(!stills.has(key)){const i=new Image();i.src='preview-assets/'+key+'.jpg';stills.set(key,i)}
+   sourceFrame=stills.get(key);await sourceFrame.decode();
+   if(g!==gen)return;
+   canvas.getContext('2d').drawImage(sourceFrame,0,0,1920,1080);
+   await new Promise(resolve=>setTimeout(resolve,470));
+   if(g!==gen)return;
+  }
+  await player.play({sourceFrame});
+ }catch(e){if(g===gen)statusEl.textContent=e.name==='NotAllowedError'?'点击「从头播放」开始':'素材读取失败，请检查文件是否一起解压。'}
+}
+state.onchange=run;document.querySelector('#replay').onclick=run;
+audio.onclick=()=>{muted=!muted;player.setMuted(muted);audio.textContent=muted?'试听喘气和脚步声':'关闭声音';audio.setAttribute('aria-pressed',String(!muted));if(!muted)run()};
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)run();
+else {const i=new Image();i.onload=()=>{if(!gen)canvas.getContext('2d').drawImage(i,0,0,1920,1080)};i.src='preview-assets/closed.jpg';state.value='closed'}
+window.addEventListener('pagehide',e=>{if(!e.persisted){++gen;player.dispose()}});
+</script></body></html>

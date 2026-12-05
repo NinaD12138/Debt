@@ -1,0 +1,318 @@
+{
+  "version": 1,
+  "coordinateSystem": "Canvas pixels, origin top left. All sprite positions and pivots are in unposed canvas space. anchor is pivot relative to the cropped PNG. Draw nodes in array order.",
+  "rigs": {
+    "apartment_hall": {
+      "id": "apartment_hall",
+      "canvas": {
+        "width": 1920,
+        "height": 1080
+      },
+      "nodes": [
+        {
+          "id": "opening",
+          "type": "sprite",
+          "parent": null,
+          "src": "layers/opening.png",
+          "x": 671,
+          "y": 115,
+          "width": 579,
+          "height": 872,
+          "pivot": [
+            960.44,
+            550.97
+          ],
+          "anchor": [
+            289.44,
+            435.97
+          ],
+          "visible": true
+        },
+        {
+          "id": "hall_wall",
+          "type": "sprite",
+          "parent": null,
+          "src": "layers/hall_wall.png",
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1069,
+          "pivot": [
+            0,
+            0
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "visible": true
+        },
+        {
+          "id": "terrazzo_floor",
+          "type": "sprite",
+          "parent": null,
+          "src": "layers/terrazzo_floor.png",
+          "x": 0,
+          "y": 971,
+          "width": 1920,
+          "height": 109,
+          "pivot": [
+            0,
+            0
+          ],
+          "anchor": [
+            0,
+            -971
+          ],
+          "visible": true
+        },
+        {
+          "id": "wall_notices",
+          "type": "sprite",
+          "parent": null,
+          "src": "layers/wall_notices.png",
+          "visible": true,
+          "x": 1589,
+          "y": 351,
+          "width": 191,
+          "height": 226,
+          "pivot": [
+            1684.5,
+            464.0
+          ],
+          "anchor": [
+            95.5,
+            113.0
+          ]
+        },
+        {
+          "id": "vent_blocks",
+          "type": "sprite",
+          "parent": null,
+          "src": "layers/vent_blocks.png",
+          "x": 746,
+          "y": 14,
+          "width": 435,
+          "height": 85,
+          "pivot": [
+            963.39,
+            56.11
+          ],
+          "anchor": [
+            217.39,
+            42.11
+          ],
+          "visible": true
+        },
+        {
+          "id": "louvre_window",
+          "type": "sprite",
+          "parent": null,
+          "src": "layers/louvre_window.png",
+          "x": 321,
+          "y": 213,
+          "width": 302,
+          "height": 399,
+          "pivot": [
+            472.0,
+            414.0
+          ],
+          "anchor": [
+            151.0,
+            201.0
+          ],
+          "visible": true
+        },
+        {
+          "id": "doorbell_conduit",
+          "type": "sprite",
+          "parent": null,
+          "src": "layers/doorbell_conduit.png",
+          "x": 1284,
+          "y": 0,
+          "width": 100,
+          "height": 564,
+          "pivot": [
+            1334.22,
+            281.81
+          ],
+          "anchor": [
+            50.22,
+            281.81
+          ],
+          "visible": true
+        },
+        {
+          "id": "unit_number",
+          "type": "sprite",
+          "parent": null,
+          "src": "layers/unit_number.png",
+          "x": 1268,
+          "y": 431,
+          "width": 82,
+          "height": 32,
+          "pivot": [
+            1308.91,
+            447.19
+          ],
+          "anchor": [
+            40.91,
+            16.19
+          ],
+          "visible": true
+        },
+        {
+          "id": "door_rig",
+          "type": "group",
+          "parent": null,
+          "pivot": [
+            696.79,
+            598.25
+          ]
+        },
+        {
+          "id": "leaf_rig",
+          "type": "group",
+          "parent": "door_rig",
+          "pivot": [
+            696.79,
+            598.25
+          ]
+        },
+        {
+          "id": "leaf",
+          "type": "sprite",
+          "parent": "leaf_rig",
+          "src": "layers/leaf.png",
+          "x": 670,
+          "y": 113,
+          "width": 581,
+          "height": 875,
+          "pivot": [
+            696.79,
+            598.25
+          ],
+          "anchor": [
+            26.79,
+            485.25
+          ],
+          "visible": true
+        },
+        {
+          "id": "grain_upper",
+          "type": "sprite",
+          "parent": "leaf_rig",
+          "src": "layers/grain_upper.png",
+          "x": 759,
+          "y": 320,
+          "width": 48,
+          "height": 167,
+          "pivot": [
+            781.47,
+            401.83
+          ],
+          "anchor": [
+            22.47,
+            81.83
+          ],
+          "visible": true
+        },
+        {
+          "id": "grain_lower",
+          "type": "sprite",
+          "parent": "leaf_rig",
+          "src": "layers/grain_lower.png",
+          "x": 911,
+          "y": 737,
+          "width": 42,
+          "height": 130,
+          "pivot": [
+            928.73,
+            805.72
+          ],
+          "anchor": [
+            17.73,
+            68.72
+          ],
+          "visible": true
+        },
+        {
+          "id": "knob",
+          "type": "sprite",
+          "parent": "leaf_rig",
+          "src": "layers/knob.png",
+          "x": 1104,
+          "y": 564,
+          "width": 76,
+          "height": 75,
+          "pivot": [
+            1142.27,
+            601.93
+          ],
+          "anchor": [
+            38.27,
+            37.93
+          ],
+          "visible": true
+        },
+        {
+          "id": "doormat",
+          "type": "sprite",
+          "parent": null,
+          "src": "layers/doormat.png",
+          "x": 752,
+          "y": 994,
+          "width": 407,
+          "height": 69,
+          "pivot": [
+            955.38,
+            1028.53
+          ],
+          "anchor": [
+            203.38,
+            34.53
+          ],
+          "visible": true
+        },
+        {
+          "id": "slipper_l",
+          "type": "sprite",
+          "parent": null,
+          "src": "layers/slipper_l.png",
+          "x": 1207,
+          "y": 996,
+          "width": 38,
+          "height": 70,
+          "pivot": [
+            1225.8,
+            1031.48
+          ],
+          "anchor": [
+            18.8,
+            35.48
+          ],
+          "visible": true
+        },
+        {
+          "id": "slipper_r",
+          "type": "sprite",
+          "parent": null,
+          "src": "layers/slipper_r.png",
+          "x": 1246,
+          "y": 999,
+          "width": 43,
+          "height": 67,
+          "pivot": [
+            1267.56,
+            1032.75
+          ],
+          "anchor": [
+            21.56,
+            33.75
+          ],
+          "visible": true
+        }
+      ]
+    }
+  }
+}

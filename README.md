@@ -1,6 +1,6 @@
 # Debt
 
-Debt is a two-act voice comedy game played in English. In Act 1, the player speaks to Wang Jianguo through a closed door and tries to talk their way in. In Act 2, the door is open and they press him to repay. This package contains Developer B's Node.js server, game data and tests. Express also serves Developer A's webpage from `web/`.
+Debt is a two-act voice comedy game played in English. In Act 1, the player speaks to Wang Jianguo through a closed door and tries to talk their way in. In Act 2, the door is open and they press him to repay. This edition includes the playable browser frontend, the Node.js server, all twenty handoff asset groups, and the additional C07 police escape. Express serves the game at the site root.
 
 ## Run locally
 
@@ -19,19 +19,26 @@ npm.cmd test
 npm.cmd start
 ```
 
-Open [localhost:3000](http://localhost:3000) in Chrome. Until Developer A supplies `web/index.html`, the home page displays the server status. On macOS or Linux, use `npm` and copy the environment template with `cp .env.example .env`.
+Open [localhost:3000](http://localhost:3000) in Chrome. Click the prologue to advance, or use **Skip prologue**. Speak using the microphone for browser dictation, or type and send a reply. On macOS or Linux, use `npm` and copy the environment template with `cp .env.example .env`.
 
 The project uses ES modules (`"type": "module"` in `package.json`). Write `import` and `export`, not `require`.
 
-All automated tests run without API keys. During play, a missing OpenAI key makes every turn void, so the NPC only says "What?". Restart the server after changing the environment, rules, character or prompt.
+All automated tests run without API keys. During play, a missing OpenAI key makes every turn void, and the page shows a configuration message. Restart the server after changing the environment, rules, character or prompt.
 
-To test a live dialogue turn, start the server with the project's API key and use **Send and hear reply** on the voice test page.
+## Integrated game and asset previews
+
+Open the home page for a live game. Both acts use the existing turn endpoint and rules. The included asset walkthrough is available at [the media preview](./web/media/J01%20右墙对话框%20·%20交互版/preview.html). The preview has example lines and scene controls and can be opened directly without a key. The animated homepage accepts `?mock=1` and `?replay=replays/demo.json`. Press the backtick outside the composer to inspect or export turns. The incoming compact frontend remains at `/original.html`. Individual previews and source artwork are under `web/media/`. The original handoff instructions describe example payment amounts. In the playable game the receipt only confirms collection.
+
+- Police in either act plays C07. In Act 1, failing to open the door uses the impact and closed-door portion of E05. Being kicked out in Act 2 plays E05 from the beginning. F01 remains in the asset walkthrough.
+- An angry payment uses E08. Other paying moods use E07. Both lead to the I01 receipt with the amount and its label hidden.
+- While waiting for a reply, the next draft stays editable. A reply arriving after the 15-second deadline is discarded. On macOS, missing local speech files use the built-in Daniel English voice. A speech engine error uses the subtitle and the supplied speaking animation. Muting sound also selects this subtitle path. A missing dialogue key keeps the original void-turn behavior.
+- The microphone in the playable game uses browser dictation and lets you review the transcript before sending. It requires a supported browser and microphone permission. Standalone audio notes are available in the original J01 preview.
 
 ## Local speech
 
-For NPC speech, follow the [local voice setup and Jupyter example](voice/README.md), start the server and open [the voice test](http://localhost:3000/voice.html). The page plays the team's recordings and generates new NPC lines in Javert or 06. Windows, Linux and macOS use the same speech API.
+The complete local voice runtime, models, and the two reference WAVs are separate assets. The server expects Pocket TTS / Javert for Act 1 and audio.cpp / VoxCPM2 with the 06 references for Act 2. See `server/tts.js` for file locations. The original character voices require these external files. The game's text path can run with the dialogue key alone.
 
-To rehearse the approved v2 delivery and measure start of playback, use the [3-07 v2 timing preview](voice/v2-preview/README.md).
+To rehearse the v2 delivery when those files are available, use the [3-07 v2 timing preview](voice/v2-preview/README.md).
 
 ### Resident Act 2 speech on Windows
 
@@ -103,7 +110,7 @@ The frontend's 15-second deadline runs from submission to the start of playback.
 
 A player's line ends after 3 seconds of silence or 15 seconds in total.
 
-Show `line` as subtitles and send `{ stage, text: line }` to `POST /api/tts` to receive the generated WAV. Use the stage at submission time. The response that opens the door still uses Javert, then the following turn uses 06. Queue playback using `web/voice.js`. The team's recorded clips and effects are served from `/assets/voice/` and `/assets/sfx/`.
+Show `line` as subtitles and send `{ stage, text: line }` to `POST /api/tts` to receive the generated WAV. Use the stage at submission time. The response that opens the door still uses Javert, then the following turn uses 06. The integrated frontend handles voice playback in `web/game.mjs` and animation in `web/scenes.mjs`. Included effects live alongside their scenes under `web/media/`.
 
 ## Test the endings
 
