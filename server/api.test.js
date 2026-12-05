@@ -328,3 +328,58 @@ test('Each JSONL record stays on a single line and gets a timestamp', async () =
     await rmdir(dir);
   }
 });
+
+test('Only consecutive valid hostile turns at the open door lead to a fight', async t => {
+  let assessment = 'hostile';
+  const post = await serve(t, {
+    judgeTurn: async () => assessment === 'void'
+      ? { fallbackReason: 'timeout', line: 'What?', emotion: 'suspicious' }
+      : { assessment, score: { hostile: 0, neutral: 0, deescalation: -15, actionable_pressure: 25 }[assessment],
+          line: 'I heard you.', emotion: 'angry' },
+    writeTurn: async () => {}
+  });
+  async function play(state, category, text) {
+    assessment = category;
+    const response = await post('/api/turn', { state, text });
+    assert.equal(response.status, 200);
+    return response.json();
+  }
+  const closed = await play(initialState(), 'hostile', 'You idiot.');
+  assert.equal(closed.state.warned, false);
+  assert.deepEqual(closed.events, []);
+  const olderState = { stage: 2, turn: 5, stageTurn: 0, fear: 60, trust: 70, history: [] };
+  const angry = await play(olderState, 'neutral', 'Please pay.');
+  assert.equal(angry.emotion, 'angry');
+  assert.equal(angry.state.warned, false);
+  const first = await play(angry.state, 'hostile', 'You idiot.');
+  assert.equal(first.state.fear, 60);
+  assert.equal(first.score, 0);
+  assert.equal(first.state.warned, true);
+  assert.equal(first.ending, null);
+  assert.deepEqual(first.events, ['fight_warning']);
+  assert.equal(first.emotion, 'angry');
+  assert.match(first.line, /again/i);
+  assert.equal(first.state.history.at(-1).text, first.line);
+  const failed = await play(first.state, 'void', 'Hello?');
+  assert.equal(failed.void, true);
+  assert.deepEqual(failed.state, first.state);
+  const second = await play(failed.state, 'hostile', 'You idiot.');
+  assert.equal(second.ending, 'fight');
+  assert.equal(second.state.ending, 'fight');
+  assert.equal(second.state.fear, 60);
+  assert.deepEqual(second.events, []);
+  assert.equal((await post('/api/turn', {state:second.state, text:'Hello?'})).status, 409);
+  for (const [category, text, fear] of [['neutral', 'Hi.', 60], ['deescalation', 'Take your time.', 45]]) {
+    const resolved = await play(first.state, category, text);
+    assert.equal(resolved.ending, null);
+    assert.equal(resolved.state.warned, false);
+    assert.equal(resolved.state.fear, fear);
+    const again = await play(resolved.state, 'hostile', 'You idiot.');
+    assert.deepEqual(again.events, ['fight_warning']);
+    assert.equal(again.ending, null);
+  }
+  const paid = await play(first.state, 'actionable_pressure', 'Can you transfer that installment now?');
+  assert.equal(paid.state.warned, false);
+  assert.equal(paid.state.fear, 85);
+  assert.equal(paid.ending, 'paid');
+});

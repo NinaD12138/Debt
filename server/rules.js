@@ -6,10 +6,10 @@ import { readFileSync } from "node:fs";
 const config = JSON.parse(readFileSync(new URL("../data/rules.json", import.meta.url), "utf8"));
 
 export function initialState() {
-  return { stage: 1, turn: 0, stageTurn: 0, trust: config.stage1.initialTrust, fear: 0, history: [] };
+  return { stage: 1, turn: 0, stageTurn: 0, trust: config.stage1.initialTrust, fear: 0, warned: false, history: [] };
 }
 
-export function step(state, rawScore, rules) {
+export function step(state, rawScore, rules, assessment = 'neutral') {
   const s = { ...state, turn: state.turn + 1, stageTurn: state.stageTurn + 1 };
   const events = [];
   let ending = null;
@@ -27,9 +27,13 @@ export function step(state, rawScore, rules) {
     }
   } else {
     const r = rules.stage2;
-    score = clamp(rawScore, r.scoreMin, r.scoreMax);
+    const hostile = assessment === 'hostile';
+    s.warned = hostile && !state.warned;
+    if (s.warned) events.push('fight_warning');
+    if (hostile && state.warned) ending = 'fight';
+    score = hostile ? 0 : clamp(rawScore, r.scoreMin, r.scoreMax);
     s.fear = Math.max(0, Math.min(r.payAt, s.fear + score));
-    if (s.fear >= r.payAt) {
+    if (!hostile && s.fear >= r.payAt) {
       ending = "paid";
     }
   }

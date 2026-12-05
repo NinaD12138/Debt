@@ -29,16 +29,16 @@ All automated tests run without API keys. During play, a missing OpenAI key make
 
 Open the home page for a live game. Both acts use the existing turn endpoint and rules. The included asset walkthrough is available at [the media preview](./web/media/J01%20右墙对话框%20·%20交互版/preview.html). The preview has example lines and scene controls and can be opened directly without a key. The animated homepage accepts `?mock=1` and `?replay=replays/demo.json`. Press the backtick outside the composer to inspect or export turns. The incoming compact frontend remains at `/original.html`. Individual previews and source artwork are under `web/media/`. The original handoff instructions describe example payment amounts. In the playable game the receipt only confirms collection.
 
-- Police in either act plays C07. In Act 1, failing to open the door uses the impact and closed-door portion of E05. Being kicked out in Act 2 plays E05 from the beginning. F01 remains in the asset walkthrough.
+- Police in either act plays C07. In Act 1, failing to open the door uses the impact and closed-door portion of E05. Being kicked out in Act 2 plays E05 from the beginning. F01 plays the encounter and hospital sequence for the live fight ending.
 - An angry payment uses E08. Other paying moods use E07. Both lead to the I01 receipt with the amount and its label hidden.
-- While waiting for a reply, the next draft stays editable. A reply arriving after the 15-second deadline is discarded. On macOS, missing local speech files use the built-in Daniel English voice. A speech engine error uses the subtitle and the supplied speaking animation. Muting sound also selects this subtitle path. A missing dialogue key keeps the original void-turn behavior.
+- While waiting for a reply, the next draft stays editable. A reply arriving after the 15-second deadline is discarded. On macOS, the system voice fallback uses Daniel through the closed door and the higher-pitched British Flo for the first reply after it opens. A speech engine error uses the subtitle and the supplied speaking animation. Muting sound also selects this subtitle path. A missing dialogue key keeps the original void-turn behavior.
 - The microphone in the playable game uses browser dictation and lets you review the transcript before sending. It requires a supported browser and microphone permission. Standalone audio notes are available in the original J01 preview.
 
 ## Local speech
 
-The complete local voice runtime, models, and the two reference WAVs are separate assets. The server expects Pocket TTS / Javert for Act 1 and audio.cpp / VoxCPM2 with the 06 references for Act 2. See `server/tts.js` for file locations. The original character voices require these external files. The game's text path can run with the dialogue key alone.
+The repository includes the 06 reference recordings in `voice/reference/` and the v2 preview handoff in `voice/3-07-voice-v2-handoff.zip`. To use the original voices, install the speech engines and models under `.voice-runtime/`. Act 1 uses Pocket TTS with Javert. Act 2 uses audio.cpp with VoxCPM2 and the 06 references. See `server/tts.js` for the expected file locations. Text play requires only the dialogue key.
 
-To rehearse the v2 delivery when those files are available, use the [3-07 v2 timing preview](voice/v2-preview/README.md).
+The Apple Silicon distribution bundles the runtimes and supports the Mac launcher. When running a source checkout, follow the npm steps above. To rehearse the v2 delivery with a local engine and model, use the [3-07 v2 timing preview](voice/v2-preview/README.md).
 
 ### Resident Act 2 speech on Windows
 
@@ -80,17 +80,19 @@ The closed-door conversation has no turn limit. The model scores each player lin
 | Act 1, door closed | Unlimited | Trust, -20 to +40 | Trust starts at 30. A total of 70 or higher opens the door. The conversation continues until trust reaches the threshold. |
 | Act 2, door open | Unlimited | Fear, -15 to +25 | Fear starts at 40. A total of 85 or higher ends in `paid`. |
 
-The model selects a fixed scoring category. Positive fear scores require a supporting quote from a recent NPC reply. In Act 2, insults alone score zero and explicit de-escalation lowers fear. All thresholds live in `data/rules.json`.
+The model selects a fixed scoring category. Positive fear scores require a supporting quote from a recent NPC reply. In Act 2, a direct personal insult or explicit threat counts as hostile and scores zero. The first hostile turn triggers E04 and a spoken warning. Another hostile turn immediately afterward triggers F01 (`fight`). Any other valid reply clears the warning, including a greeting or a return to repayment. A void turn preserves it. Explicit de-escalation still lowers fear. All thresholds live in `data/rules.json`.
 
 ## Frontend integration
 
 **POST /api/turn** accepts `{ state, text }`. Begin with the state below. On each subsequent request, send back the complete state returned by the previous turn.
 
 ```json
-{"stage":1,"turn":0,"stageTurn":0,"trust":30,"fear":0,"ending":null,"history":[]}
+{"stage":1,"turn":0,"stageTurn":0,"trust":30,"fear":0,"warned":false,"ending":null,"history":[]}
 ```
 
 `turn` counts the whole game. `stageTurn` counts turns in the current act and resets to 0 when the door opens. `history` keeps the last 20 lines.
+
+`warned` records an active face-to-face warning. Older states may omit it.
 
 The response contains `state`, `score`, `line`, `emotion`, `events`, `ending` and `void`. The reply that opens the door is still spoken through the door. Use the stage from the request to play that line, then handle `door_open`.
 
@@ -98,8 +100,8 @@ The response contains `state`, `score`, `line`, `emotion`, `events`, `ending` an
 | --- | --- |
 | Score | An integer within the act's range, or `null` on a void turn |
 | Emotion | `suspicious`, `calm`, `scared`, `angry` |
-| Events | `door_open` |
-| Ending | `null`, `police`, `slammed`, `paid`, `kicked` |
+| Events | `door_open`, `fight_warning` |
+| Ending | `null`, `police`, `slammed`, `paid`, `kicked`, `fight` |
 | Void | `true` when the turn did not count, otherwise `false` |
 
 Invalid input returns HTTP 400. Playing another turn after an ending returns HTTP 409.
@@ -120,8 +122,9 @@ Run `node server/rules.test.js` to test the rules alone. Run `npm test` to also 
 | --- | --- |
 | Door opens | A score of 40 on the first turn reaches 70 trust. |
 | `paid` | Open the door, then score 20 and 25 to reach 85 fear. |
+| `fight` | Open the door, then directly insult Wang on two consecutive valid turns. |
 
-Act 1 continues regardless of low trust or elapsed turns. Act 2 starts at 40 fear and uses nonnegative scores.
+Act 1 continues regardless of low trust or elapsed turns. Act 2 starts at 40 fear.
 
 Each turn adds a line to `logs/turns.jsonl` with a timestamp. Use `score`, `rawScore`, `trustBefore`, `trustAfter`, `fearBefore`, `fearAfter`, `events` and `ending` to trace a playtest. `rawScore` is what the model returned before clamping. If the NPC keeps saying "What?", check `fallbackReason`. The values `missing_key`, `http_401`, `timeout` and `invalid_output` indicate a missing key, rejected credentials, an expired request and an invalid reply respectively. `elapsedMs` measures backend judgment time. Measure asset loading and playback separately.
 

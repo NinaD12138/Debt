@@ -86,7 +86,7 @@ async function renderMacVoice(closed, text, signal) {
     const output = path.join(temp, 'reply.wav');
     await writeFile(input, text, { mode: 0o600, signal });
     await run('/usr/bin/say', [
-      '-v', 'Daniel', '-r', closed ? '158' : '180',
+      '-v', closed ? 'Daniel' : 'com.apple.eloquence.en-GB.Flo', '-r', closed ? '158' : '180',
       '--file-format=WAVE', '--data-format=LEI16@22050', '-f', input, '-o', output
     ], { signal, timeout: 5000 });
     return await readFile(output);

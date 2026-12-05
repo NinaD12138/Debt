@@ -32,6 +32,7 @@
   const ENDINGS = {
     paid:    { win: true,  title: "You got paid",         reason: `${NPC_NAME} cracked and agreed to pay.` },
     slammed: { win: false, title: "Door slammed",         reason: `Three tries and the door never opened. ${NPC_NAME} told you to get lost.` },
+    fight:   { win: false, title: "Waking up in hospital", reason: `You kept provoking ${NPC_NAME} after his warning.` },
     kicked:  { win: false, title: "Kicked out",           reason: `You talked in circles until ${NPC_NAME} threw you out.` },
     police:  { win: false, title: "He called the police",
                reason: { 1: `${NPC_NAME} didn't buy a word of it and called the cops through the door.`,
@@ -52,7 +53,7 @@
   const isAngry = (e) => toEnEmotion(e) === "angry";
 
   // Starting state from the backend README. After that, always send back the state the server returned.
-  const newState = () => ({ stage: 1, turn: 0, stageTurn: 0, trust: 30, fear: 0, ending: null, history: [] });
+  const newState = () => ({ stage: 1, turn: 0, stageTurn: 0, trust: 30, fear: 0, warned: false, ending: null, history: [] });
   let state = newState();
   let busy = false;
   let micOn = false;
@@ -132,6 +133,7 @@
     const value = state[m.key];
     el.meter.dataset.stage = state.stage;
     el.meterLabel.textContent = m.label;
+    $("warning").hidden = state.warned !== true;
     el.meterFill.style.height = pct(value, m.max);
     el.meterNum.textContent = value;
     el.tickLow.style.bottom = pct(m.low, m.max);
@@ -285,6 +287,7 @@
 
     const events = res.events;
     const angry = isAngry(res.emotion);
+    if (prevStage === 2 && events.includes("fight_warning")) await playCutscene("npc_angry_onset");
 
     // The old state stays on screen until the NPC starts speaking (README). Then everything updates at once.
     let applied = false;
