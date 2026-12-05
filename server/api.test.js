@@ -3,13 +3,22 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { mkdtemp, readFile, unlink, rmdir } from 'node:fs/promises';
+import { createServer } from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { createApp } from './index.js';
 import { initialState } from './rules.js';
 import { judge } from './ai.js';
 import { logTurn } from './log.js';
-import { VoiceError } from './tts.js';
+import { createSynthesizer, VoiceError } from './tts.js';
+
+// One sample of 24 kHz, mono, PCM16 audio.
+const PCM_WAV = Buffer.from(
+  '524946462600000057415645' + // RIFF/WAVE header
+  '666d74201000000001000100c05d000080bb000002001000' + // Format chunk
+  '64617461020000000001', // Audio data
+  'hex'
+);
 
 async function serve(t, options) {
   const server = createApp(options).listen(0, '127.0.0.1');
@@ -34,7 +43,7 @@ test('The opening reply uses Javert, the next reply uses 06, and speech retries 
     speak: async (stage, text) => {
       calls.push([stage, text]);
       if (calls.length === 1) throw new VoiceError(429, 'Busy');
-      return readFile(new URL('../web/assets/voice/3-07/' + (stage === 1 ? 'closed' : 'open') + '.wav', import.meta.url));
+      return PCM_WAV;
     }
   });
   const before = { ...initialState(), turn: 1, stageTurn: 1, trust: 35 };
@@ -53,6 +62,89 @@ test('The opening reply uses Javert, the next reply uses 06, and speech retries 
     assert.equal((await post('/api/tts', body)).status, 400);
   }
   assert.equal(calls.length, 3);
+});
+
+async function serveVox(t, status, reply) {
+  const calls = [];
+  const upstream = createServer(async (req, res) => {
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    calls.push({ method: req.method, url: req.url, body: Buffer.concat(chunks).toString('utf8') });
+    res.writeHead(status, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(reply));
+  }).listen(0, '127.0.0.1');
+  await once(upstream, 'listening');
+  const voxPort = upstream.address().port;
+  t.after(() => new Promise(resolve => upstream.close(resolve)));
+  const post = await serve(t, { speak: createSynthesizer({ voxPort }) });
+  return { post, calls };
+}
+
+test('Resident 06 speech keeps the two WAV references and returns the engine WAV', async t => {
+  const { post, calls } = await serveVox(t, 200, { audio: PCM_WAV.toString('base64') });
+
+  const cases = [
+    { line: 'I need that money.', maxTokens: 120 },
+    { line: 'Wait right there. '.repeat(4).trimEnd(), maxTokens: 142 }
+  ];
+  for (const { line } of cases) {
+    const response = await post('/api/tts', { stage: 2, text: `  ${line}  ` });
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get('content-type'), /^audio\/wav/);
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), PCM_WAV);
+  }
+
+  assert.equal(calls.length, cases.length);
+  for (const [index, call] of calls.entries()) {
+    assert.equal(call.method, 'POST');
+    assert.equal(call.url, '/v1/tasks/run');
+    const { model, request, busy_timeout_ms: busyTimeoutMs } = JSON.parse(call.body);
+    assert.equal(model, 'debt-06');
+    assert.equal(busyTimeoutMs, 1);
+    assert.equal(request.text, ` ${cases[index].line}`);
+    assert.ok(path.isAbsolute(request.voice_ref));
+    assert.equal(path.basename(request.voice_ref), '06-identity.wav');
+    assert.ok(path.isAbsolute(request.audio));
+    assert.equal(path.basename(request.audio), '06-cue.wav');
+    assert.deepEqual(request.options, {
+      prompt_text: 'Oh, you saw that?',
+      num_inference_steps: 7,
+      guidance_scale: 2,
+      seed: 90306,
+      max_tokens: cases[index].maxTokens
+    });
+  }
+});
+
+test('Resident 06 speech returns 503 when the configured engine is unavailable', async t => {
+  const upstream = createServer().listen(0, '127.0.0.1');
+  await once(upstream, 'listening');
+  const voxPort = upstream.address().port;
+  const post = await serve(t, { speak: createSynthesizer({ voxPort }) });
+  await new Promise(resolve => upstream.close(resolve));
+
+  const response = await post('/api/tts', { stage: 2, text: 'I need that money.' });
+  assert.equal(response.status, 503);
+  assert.equal(typeof (await response.json()).error, 'string');
+});
+
+test('Resident 06 speech maps a busy engine to 429', async t => {
+  const { post, calls } = await serveVox(t, 503, { error: { type: 'server_busy' } });
+
+  const response = await post('/api/tts', { stage: 2, text: 'I need that money.' });
+  assert.equal(response.status, 429);
+  assert.equal(typeof (await response.json()).error, 'string');
+  assert.equal(calls.length, 1);
+});
+
+test('Resident 06 speech returns 502 when the engine response is not a WAV', async t => {
+  const audio = Buffer.alloc(PCM_WAV.length).toString('base64');
+  const { post, calls } = await serveVox(t, 200, { audio });
+
+  const response = await post('/api/tts', { stage: 2, text: 'I need that money.' });
+  assert.equal(response.status, 502);
+  assert.equal(typeof (await response.json()).error, 'string');
+  assert.equal(calls.length, 1);
 });
 
 function waitForAbort(_url, { signal }) {
