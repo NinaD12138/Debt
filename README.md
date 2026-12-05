@@ -66,12 +66,12 @@ The first request should log `prompt_cache.hit 0`. The second should log `prompt
 
 ## Game rules
 
-A game lasts at most 10 turns. The model scores each player line, and `server/rules.js` adds up the scores. The model never decides an outcome.
+The closed-door conversation has no turn limit. The model scores each player line, and `server/rules.js` adds up the scores. The model never decides an outcome.
 
 | Act | Turns | Score per turn | Outcome |
 | --- | --- | --- | --- |
-| Act 1, door closed | At most 3 | Trust, -20 to +40 | Trust starts at 30. A total of 70 or higher opens the door. Total below 25 ends in `police`. Three turns without opening end in `slammed`. |
-| Act 2, door open | The rest, up to turn 10 | Fear, 0 to 30 | Fear starts at 40. A total of 85 or higher ends in `paid`. Below 15 after 3 turns of Act 2 ends in `police`. Reaching turn 10 ends in `kicked`. |
+| Act 1, door closed | Unlimited | Trust, -20 to +40 | Trust starts at 30. A total of 70 or higher opens the door. The conversation continues until trust reaches the threshold. |
+| Act 2, door open | Up to 10 open-door turns | Fear, 0 to 30 | Fear starts at 40. A total of 85 or higher ends in `paid`. Below 15 after 3 turns of Act 2 ends in `police`. Reaching the tenth open-door turn ends in `kicked`. |
 
 Scores outside the range are clamped. All thresholds live in `data/rules.json`.
 
@@ -113,9 +113,9 @@ Run `node server/rules.test.js` to test the rules alone. Run `npm test` to also 
 | --- | --- |
 | Door opens | A score of 40 on the first turn reaches 70 trust. |
 | `paid` | Open the door, then score 20 and 25 to reach 85 fear. |
-| `kicked` | Open the door on turn 1, then score 0 for nine turns. |
+| `kicked` | Open the door on turn 1, then score 0 for ten turns. |
 
-Act 1 can end in `police` if trust drops below 25 or in `slammed` after three closed-door turns. Act 2 starts at 40 fear and uses nonnegative scores.
+Act 1 continues regardless of low trust or elapsed turns. Act 2 starts at 40 fear and uses nonnegative scores.
 
 Each turn adds a line to `logs/turns.jsonl` with a timestamp. Use `score`, `rawScore`, `trustBefore`, `trustAfter`, `fearBefore`, `fearAfter`, `events` and `ending` to trace a playtest. `rawScore` is what the model returned before clamping. If the NPC keeps saying "What?", check `fallbackReason`. The values `missing_key`, `http_401`, `timeout` and `invalid_output` indicate a missing key, rejected credentials, an expired request and an invalid reply respectively. `elapsedMs` measures backend judgment time. Measure asset loading and playback separately.
 

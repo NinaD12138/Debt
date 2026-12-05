@@ -1,6 +1,5 @@
 {
-  "maxTurns": 10,
-  "stage1": { "maxTurns": 3, "scoreMin": -20, "scoreMax": 40, "initialTrust": 30, "openAt": 70, "policeBelow": 25 },
-  "stage2": { "scoreMin": 0, "scoreMax": 30, "initialFear": 40, "payAt": 85, "checkAtTurn": 3, "policeBelow": 15 },
+  "stage1": { "scoreMin": -20, "scoreMax": 40, "initialTrust": 30, "openAt": 70 },
+  "stage2": { "maxTurns": 10, "scoreMin": 0, "scoreMax": 30, "initialFear": 40, "payAt": 85, "checkAtTurn": 3, "policeBelow": 15 },
   "historyLines": 20
 }
