@@ -31,6 +31,8 @@ To test a live dialogue turn, start the server with the project's API key and us
 
 For NPC speech, follow the [local voice setup and Jupyter example](voice/README.md), start the server and open [the voice test](http://localhost:3000/voice.html). The page plays the team's recordings and generates new NPC lines in Javert or 06. Windows, Linux and macOS use the same speech API.
 
+To rehearse the approved v2 delivery and measure start of playback, use the [3-07 v2 timing preview](voice/v2-preview/README.md).
+
 ### Resident Act 2 speech on Windows
 
 Use the [audio.cpp v0.9.7 release](https://github.com/0xShug0/audio.cpp/releases/tag/v0.9.7). For a Windows machine with a compatible NVIDIA GPU, use the Windows x64 CUDA bundle supported by its driver and the matching CUDA runtime. Use the Windows x64 CPU portable bundle for a CPU baseline. Extract your bundle into `.voice-runtime/vox-server/` with its companion files. Keep the existing model at `.voice-runtime/vox/voxcpm2-q8_0.gguf` and the two 06 WAVs in `voice/reference/`.
