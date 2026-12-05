@@ -59,21 +59,36 @@
   let record = []; // every turn of this game, for export / replay
 
   // ---------- Images: use the file if it exists, otherwise keep the placeholder ----------
-  function loadImg(node, url) {
+  // Only the latest request for a node wins, so a slow image can't overwrite a newer one.
+  function loadImg(node, url, fallback) {
     if (!url) return;
+    const token = (node._imgToken = (node._imgToken || 0) + 1);
     const img = new Image();
-    img.onload = () => { node.style.backgroundImage = `url("${url}")`; node.classList.add("has-img"); };
-    img.onerror = () => { node.style.backgroundImage = ""; node.classList.remove("has-img"); };
+    img.onload = () => {
+      if (node._imgToken !== token) return;
+      node.style.backgroundImage = `url("${url}")`; node.classList.add("has-img");
+    };
+    img.onerror = () => {
+      if (node._imgToken !== token) return;
+      if (fallback) return loadImg(node, fallback);
+      node.style.backgroundImage = ""; node.classList.remove("has-img");
+    };
     img.src = url;
   }
   document.querySelectorAll("[data-img]").forEach((n) => loadImg(n, n.dataset.img));
 
+  // ★ One image per emotion: assets/img/npc_suspicious.png, npc_calm.png, npc_scared.png, npc_angry.png.
+  //   A missing one falls back to npc_calm.png. All four are preloaded so switching is instant.
+  EMOTIONS.forEach((e) => { new Image().src = `assets/img/npc_${e}.png`; });
   let npcFace = "";
   function setFace(emotion) {
-    const angry = isAngry(emotion);
-    const face = angry ? "angry" : "calm";
-    el.npc.classList.toggle("angry", angry);
-    if (face !== npcFace) { npcFace = face; loadImg(el.npc, `assets/img/npc_${face}.png`); }
+    const e = toEnEmotion(emotion);
+    const face = EMOTIONS.includes(e) ? e : "calm";
+    el.npc.classList.toggle("angry", face === "angry");
+    if (face !== npcFace) {
+      npcFace = face;
+      loadImg(el.npc, `assets/img/npc_${face}.png`, face === "calm" ? null : "assets/img/npc_calm.png");
+    }
   }
 
   // ---------- Switching screens ----------
