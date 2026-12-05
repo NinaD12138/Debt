@@ -1,8 +1,12 @@
 // Pure game rules: no network calls. step() is called once per valid turn.
 // If the model times out or returns bad output, do NOT call step(); the turn is void.
 
+import { readFileSync } from "node:fs";
+
+const config = JSON.parse(readFileSync(new URL("../data/rules.json", import.meta.url), "utf8"));
+
 export function initialState() {
-  return { stage: 1, turn: 0, stageTurn: 0, trust: 0, fear: 0, history: [] };
+  return { stage: 1, turn: 0, stageTurn: 0, trust: config.stage1.initialTrust, fear: 0, history: [] };
 }
 
 export function step(state, rawScore, rules) {
@@ -15,9 +19,10 @@ export function step(state, rawScore, rules) {
     const r = rules.stage1;
     score = clamp(rawScore, r.scoreMin, r.scoreMax);
     s.trust += score;
-    if (s.trust > r.openAbove) {
+    if (s.trust >= r.openAt) {
       events.push("door_open");
       s.stage = 2;
+      s.fear = rules.stage2.initialFear;
       s.stageTurn = 0;
     } else if (s.trust < r.policeBelow) {
       ending = "police";
@@ -28,7 +33,7 @@ export function step(state, rawScore, rules) {
     const r = rules.stage2;
     score = clamp(rawScore, r.scoreMin, r.scoreMax);
     s.fear += score;
-    if (s.fear > r.payAbove) {
+    if (s.fear >= r.payAt) {
       ending = "paid";
     } else if (s.stageTurn === r.checkAtTurn && s.fear < r.policeBelow) {
       ending = "police";

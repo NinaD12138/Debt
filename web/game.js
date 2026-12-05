@@ -41,8 +41,8 @@
   // ★ Rule numbers used only for the meter display. The server's data/rules.json is the source of truth;
   //   keep these in sync if the thresholds change there.
   const METER = {
-    1: { label: "Trust", key: "trust", max: 100, low: 25, high: 60, turns: 3 },   // below 25 → police, above 60 → door opens
-    2: { label: "Fear",  key: "fear",  max: 100, low: 15, high: 85, turns: 10 }   // above 85 → paid, below 15 after 3 turns → police
+    1: { label: "Trust", key: "trust", max: 100, low: 25, high: 50, turns: 3 },   // below 25 → police, 50 or higher → door opens
+    2: { label: "Fear",  key: "fear",  max: 100, low: 15, high: 60, turns: 10 }   // 60 or higher → paid, below 15 after 3 turns → police
   };
 
   // Emotions: the frontend accepts English values or the original Chinese ones from the API contract
@@ -52,7 +52,7 @@
   const isAngry = (e) => toEnEmotion(e) === "angry";
 
   // Starting state from the backend README. After that, always send back the state the server returned.
-  const newState = () => ({ stage: 1, turn: 0, stageTurn: 0, trust: 0, fear: 0, ending: null, history: [] });
+  const newState = () => ({ stage: 1, turn: 0, stageTurn: 0, trust: 30, fear: 0, ending: null, history: [] });
   let state = newState();
   let busy = false;
   let micOn = false;

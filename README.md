@@ -70,8 +70,8 @@ A game lasts at most 10 turns. The model scores each player line, and `server/ru
 
 | Act | Turns | Score per turn | Outcome |
 | --- | --- | --- | --- |
-| Act 1, door closed | At most 3 | Trust, 10 to 40 | Total above 60 opens the door. Total below 25 ends in `police`. Three turns without opening end in `slammed`. |
-| Act 2, door open | The rest, up to turn 10 | Fear, 0 to 30 | Total above 85 ends in `paid`. Below 15 after 3 turns of Act 2 ends in `police`. Reaching turn 10 ends in `kicked`. |
+| Act 1, door closed | At most 3 | Trust, 10 to 40 | Trust starts at 30. A total of 50 or higher opens the door. Total below 25 ends in `police`. Three turns without opening end in `slammed`. |
+| Act 2, door open | The rest, up to turn 10 | Fear, 0 to 30 | Fear starts at 40. A total of 60 or higher ends in `paid`. Below 15 after 3 turns of Act 2 ends in `police`. Reaching turn 10 ends in `kicked`. |
 
 Scores outside the range are clamped. All thresholds live in `data/rules.json`.
 
@@ -80,7 +80,7 @@ Scores outside the range are clamped. All thresholds live in `data/rules.json`.
 **POST /api/turn** accepts `{ state, text }`. Begin with the state below. On each subsequent request, send back the complete state returned by the previous turn.
 
 ```json
-{"stage":1,"turn":0,"stageTurn":0,"trust":0,"fear":0,"ending":null,"history":[]}
+{"stage":1,"turn":0,"stageTurn":0,"trust":30,"fear":0,"ending":null,"history":[]}
 ```
 
 `turn` counts the whole game. `stageTurn` counts turns in the current act and resets to 0 when the door opens. `history` keeps the last 20 lines.
@@ -111,12 +111,11 @@ Run `node server/rules.test.js` to test the rules alone. Run `npm test` to also 
 
 | Ending | Test route (scores per turn) |
 | --- | --- |
-| Door opens | 30, 35. Trust reaches 65 on turn 2. |
-| `police` in Act 1 | 12. Trust is 12 after turn 1. |
-| `slammed` | 25, 15, 15. Trust is 55 after three turns. |
-| `paid` | Open the door, then 30, 30, 30. Fear reaches 90. |
-| `police` in Act 2 | Open the door, then 4, 4, 4. Fear is 12 after three turns. |
-| `kicked` | Open the door, then 10 for eight turns. Fear is 80 at turn 10. |
+| Door opens | Score 20 on the first turn to reach 50 trust. |
+| `paid` | Open the door, then score 20 to reach 60 fear. |
+| `kicked` | Open the door on turn 1, then score 0 for nine turns. |
+
+With the current starting values and score ranges, `police` and `slammed` cannot occur in a fresh game. Their rule branches remain available if the configuration changes.
 
 Each turn adds a line to `logs/turns.jsonl` with a timestamp. Use `score`, `rawScore`, `trustBefore`, `trustAfter`, `fearBefore`, `fearAfter`, `events` and `ending` to trace a playtest. `rawScore` is what the model returned before clamping. If the NPC keeps saying "What?", check `fallbackReason`. The values `missing_key`, `http_401`, `timeout` and `invalid_output` indicate a missing key, rejected credentials, an expired request and an invalid reply respectively. `elapsedMs` measures backend judgment time. Measure asset loading and playback separately.
 
