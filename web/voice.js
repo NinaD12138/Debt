@@ -1,0 +1,172 @@
+// window.Voice: listening (speech-to-text), speaking (TTS), sound effects.
+// The interface is described in README-Web.md.
+window.Voice = (() => {
+  // ★ Language for speech recognition and the browser's fallback voice.
+  //   Change to "zh-CN" to play in Chinese.
+  const LANG = "en-US";
+
+  let ctx = null;
+  function ac() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === "suspended") ctx.resume();
+    return ctx;
+  }
+
+  // ---------- Listening (Chrome's built-in speech recognition) ----------
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null, listening = false, paused = false, handlers = {};
+
+  function startRec() {
+    if (!SR || !listening || paused || rec) return;
+    rec = new SR();
+    rec.lang = LANG;
+    rec.interimResults = true;
+    rec.continuous = false; // one sentence at a time; Chrome decides when a sentence ends
+    rec.onresult = (e) => {
+      let interim = "", fin = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i];
+        if (r.isFinal) fin += r[0].transcript; else interim += r[0].transcript;
+      }
+      if (interim) handlers.onPartial && handlers.onPartial(interim);
+      if (fin.trim()) handlers.onFinal && handlers.onFinal(fin.trim());
+    };
+    rec.onerror = (e) => {
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+        listening = false;
+        handlers.onError && handlers.onError(e.error);
+      }
+    };
+    // Chrome stops after each sentence; restart automatically while the mic is on
+    rec.onend = () => { rec = null; if (listening && !paused) setTimeout(startRec, 120); };
+    try { rec.start(); } catch (_) { rec = null; }
+  }
+  function listen(h) {
+    if (!SR) return false;
+    handlers = h || {};
+    listening = true; paused = false;
+    startRec();
+    return true;
+  }
+  function stopListening() { listening = false; if (rec) rec.abort(); rec = null; }
+  function pause() { paused = true; if (rec) rec.abort(); rec = null; }
+  function resume() { paused = false; startRec(); }
+
+  // ---------- Loudness callbacks (drive the door / character animation) ----------
+  const loudCbs = [];
+  const emit = (v) => loudCbs.forEach((cb) => { try { cb(v); } catch (_) {} });
+  function onLoudness(cb) { loudCbs.push(cb); }
+
+  // ---------- Playback ----------
+  let filler = null;
+  function stopFiller() { if (filler) { filler.pause(); filler = null; } }
+
+  function playBuffer(buf, muffled) {
+    return new Promise((resolve) => {
+      const a = ac();
+      const src = a.createBufferSource();
+      src.buffer = buf;
+      let node = src;
+      if (muffled) { // muffled "through the door" sound
+        const f = a.createBiquadFilter();
+        f.type = "lowpass"; f.frequency.value = 900;
+        node.connect(f); node = f;
+      }
+      const an = a.createAnalyser();
+      an.fftSize = 512;
+      node.connect(an); an.connect(a.destination);
+      const data = new Uint8Array(an.fftSize);
+      let raf = 0;
+      const tick = () => {
+        an.getByteTimeDomainData(data);
+        let sum = 0;
+        for (let i = 0; i < data.length; i++) { const x = (data[i] - 128) / 128; sum += x * x; }
+        emit(Math.min(1, Math.sqrt(sum / data.length) * 4)); // RMS volume, scaled to 0..1
+        raf = requestAnimationFrame(tick);
+      };
+      src.onended = () => { cancelAnimationFrame(raf); emit(0); resolve(); };
+      src.start();
+      tick();
+    });
+  }
+
+  // Fallback when TTS fails: the browser's own voice, with a fake loudness wave
+  function speakFallback(text) {
+    return new Promise((resolve) => {
+      if (!window.speechSynthesis) return resolve();
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = LANG; u.rate = 1.05;
+      let raf = 0, t0 = performance.now(), done = false;
+      const tick = () => {
+        const t = (performance.now() - t0) / 1000;
+        emit(0.35 + 0.3 * Math.abs(Math.sin(t * 9)) * Math.random());
+        raf = requestAnimationFrame(tick);
+      };
+      const finish = () => { if (done) return; done = true; cancelAnimationFrame(raf); emit(0); resolve(); };
+      u.onend = finish; u.onerror = finish;
+      setTimeout(finish, text.length * 120 + 2500); // safety net in case onend never fires
+      speechSynthesis.speak(u);
+      tick();
+    });
+  }
+
+  // opts.muffled:   apply the through-the-door filter
+  // opts.local:     skip the TTS server and use the browser voice (for fallback lines like "Huh?")
+  // opts.ttsTimeout: max milliseconds to wait for TTS before using the browser voice (default 5000)
+  // opts.stage:     1 = door closed, 2 = door open; the backend picks the matching voice for that stage
+  async function speak(text, emotion, opts = {}) {
+    stopFiller();
+    const wait = opts.ttsTimeout ?? 5000; // ?? keeps an explicit 0 ("no time left")
+    if (opts.local || wait <= 0) return speakFallback(text);
+    try {
+      const ctl = new AbortController();
+      const to = setTimeout(() => ctl.abort(), wait);
+      let data;
+      try {
+        const r = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, emotion, stage: opts.stage ?? 1 }),
+          signal: ctl.signal
+        });
+        if (!r.ok) throw new Error("tts " + r.status);
+        data = await r.arrayBuffer(); // the timer stays active until the audio has fully downloaded
+      } finally {
+        clearTimeout(to);             // runs on success, error, or timeout
+      }
+      const buf = await ac().decodeAudioData(data);
+      return await playBuffer(buf, !!opts.muffled);
+    } catch (e) {
+      console.warn("[Voice] TTS failed, using browser voice:", e.message || e);
+      return speakFallback(text);
+    }
+  }
+
+  // ---------- Filler lines, sound effects, ambience ----------
+  const FILLER_COUNT = 3; // ★ set to the number of filler files you actually have
+  function playFiller(stage) {
+    stopFiller();
+    const n = 1 + Math.floor(Math.random() * FILLER_COUNT);
+    filler = new Audio(`assets/voice/filler_s${stage}_${n}.mp3`);
+    filler.play().catch(() => { filler = null; }); // no file → stay silent
+  }
+  function playSfx(name) {
+    const a = new Audio(`assets/sfx/${name}.mp3`);
+    a.play().catch(() => {});
+  }
+  let loop = null;
+  function playLoop(name) {
+    stopLoop();
+    loop = new Audio(`assets/sfx/${name}.mp3`);
+    loop.loop = true; loop.volume = 0.35;
+    loop.play().catch(() => { loop = null; });
+  }
+  function stopLoop() { if (loop) { loop.pause(); loop = null; } }
+
+  return {
+    supported: !!SR, lang: LANG, unlock: ac,
+    listen, stop: stopListening, pause, resume,
+    speak, onLoudness, playFiller, playSfx, playLoop, stopLoop
+  };
+})();

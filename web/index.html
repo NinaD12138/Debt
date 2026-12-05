@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debt at the Door</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- Title screen -->
+  <section id="title" class="screen active">
+    <div class="bg" data-img="assets/img/title.png"></div>
+    <div class="title-box">
+      <h1>Debt at the Door</h1>
+      <p>The guy in Unit 3-07 owes 80K to a loan shark.<br>Talk your way through the door, then get him to pay up.</p>
+      <button id="btn-start" class="big">Start</button>
+      <p id="mode-tip" class="tip"></p>
+    </div>
+  </section>
+
+  <!-- Game screen (shared by Act 1 and Act 2) -->
+  <section id="play" class="screen">
+    <div id="hallway" class="bg" data-img="assets/img/hallway.png"></div>
+
+    <div id="door" class="sprite placeholder-door" data-img="assets/img/door.png"><span>Door</span></div>
+    <div id="npc" class="sprite placeholder-npc hidden" data-img="assets/img/npc_calm.png"><span>Wang</span></div>
+
+    <!-- Pressure meter: only shown in Act 2 -->
+    <div id="pressure" class="hidden">
+      <div class="bar">
+        <div class="zone red"></div>
+        <div class="zone green"></div>
+        <div class="zone grey"></div>
+        <div id="needle"></div>
+      </div>
+      <div id="pressure-num">30</div>
+    </div>
+
+    <div id="stage-tip"></div>
+    <div id="brake-tip" class="hidden">⚠ He grabbed a bottle</div>
+    <div id="mood-tip" class="hidden"></div>
+
+    <div id="subs">
+      <div id="sub-npc"></div>
+      <div id="sub-player"></div>
+    </div>
+
+    <form id="input-row" autocomplete="off">
+      <button type="button" id="btn-mic" title="Voice input">🎤</button>
+      <input id="input" placeholder="Type and press Enter (or tap the mic)">
+      <button type="submit" id="btn-send">Say</button>
+    </form>
+  </section>
+
+  <!-- Ending screen -->
+  <section id="end" class="screen">
+    <div id="end-bg" class="bg"></div>
+    <div class="title-box">
+      <h1 id="end-title"></h1>
+      <p id="end-quote"></p>
+      <p id="end-reason"></p>
+      <button id="btn-again" class="big">Play again</button>
+    </div>
+  </section>
+
+  <!-- Cutscene player: used for the intro, the door opening and the endings; sits above every screen.
+       Click or press Space to skip. -->
+  <video id="cutscene" class="hidden" playsinline></video>
+  <div id="skip-tip" class="hidden">Click or press Space to skip</div>
+
+  <!-- Debug panel: press ` to toggle -->
+  <aside id="debug" class="hidden">
+    <div class="debug-head">
+      Debug panel <button id="btn-export">Export game (JSON)</button>
+    </div>
+    <pre id="debug-state"></pre>
+    <ol id="debug-log"></ol>
+  </aside>
+</div>
+
+<script src="mockRules.js"></script>
+<script src="voice.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

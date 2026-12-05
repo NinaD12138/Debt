@@ -1,0 +1,96 @@
+/* Styles for the web frontend: sizes, colors, positions and animations. ★ marks values you are likely to tweak. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #000; color: #fff;
+  font-family: "Inter", "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif; overflow: hidden; }
+#app { position: relative; width: 100vw; height: 100vh; }
+
+.screen { position: absolute; inset: 0; display: none; }
+.screen.active { display: block; }
+.hidden { display: none !important; }
+
+/* Backgrounds: the image covers the placeholder color once it loads */
+.bg { position: absolute; inset: 0; background: #111 center/cover no-repeat; }
+#hallway { background-color: #3a3a3a; }
+
+.title-box { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  text-align: center; background: rgba(0,0,0,.55); padding: 40px 56px; border-radius: 16px; }
+.title-box h1 { font-size: 56px; margin-bottom: 16px; letter-spacing: 1px; }
+.title-box p { font-size: 18px; opacity: .85; margin-bottom: 24px; }
+.tip { font-size: 14px !important; opacity: .6 !important; margin: 16px 0 0 !important; }
+button.big { font-size: 22px; padding: 12px 48px; border: 0; border-radius: 999px;
+  background: #e4572e; color: #fff; cursor: pointer; }
+button.big:hover { filter: brightness(1.1); }
+
+/* Door and NPC */
+.sprite { position: absolute; left: 50%; bottom: 24vh; background: center/contain no-repeat;
+  transform-origin: 50% 100%; display: flex; align-items: center; justify-content: center;
+  font-size: 28px; color: rgba(255,255,255,.8); transition: opacity .8s; }
+.sprite.has-img span { display: none; }
+.sprite.has-img { background-color: transparent !important; }
+#door { width: 26vh; height: 52vh; margin-left: -13vh; }
+.placeholder-door { background-color: #6b4226; border: 4px solid #3d2414; border-radius: 4px; }
+#npc { width: 40vh; height: 52vh; margin-left: -20vh; }
+.placeholder-npc { background-color: #777; border-radius: 12px; }
+#npc.angry.placeholder-npc:not(.has-img) { background-color: #b22; }
+.fade-out { opacity: 0; }
+
+@keyframes slam { 0% { transform: scale(1); } 30% { transform: scale(1.12); } 100% { transform: scale(1); } }
+.slam { animation: slam .35s ease-out; }
+
+/* Cutscene video: full screen, above every screen (except the debug panel) */
+#cutscene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  background: #000; z-index: 40; cursor: pointer; }
+#skip-tip { position: absolute; right: 2vw; bottom: 2vh; z-index: 41; font-size: 14px;
+  opacity: .6; pointer-events: none; }
+
+/* Pressure meter */
+#pressure { position: absolute; right: 4vw; top: 12vh; height: 56vh; width: 56px; text-align: center; }
+#pressure .bar { position: relative; width: 28px; height: 100%; margin: 0 auto; border-radius: 6px;
+  overflow: visible; display: flex; flex-direction: column; border: 2px solid #fff3; }
+.zone.red { flex: 20; background: #c0392b; border-radius: 4px 4px 0 0; }   /* 80–100 */
+.zone.green { flex: 15; background: #27ae60; }                             /* 65–79 */
+.zone.grey { flex: 65; background: #555; border-radius: 0 0 4px 4px; }     /* 0–64 */
+#needle { position: absolute; left: -10px; right: -10px; height: 4px; background: #fff;
+  box-shadow: 0 0 8px #fff; bottom: 30%; transition: bottom .6s cubic-bezier(.3,1.4,.6,1); }
+#pressure-num { margin-top: 8px; font-size: 20px; font-weight: bold; }
+#pressure.flash .bar { animation: flash .25s 4 alternate; }
+@keyframes flash { to { box-shadow: 0 0 30px 10px #f00; } }
+
+#stage-tip { position: absolute; top: 3vh; left: 50%; transform: translateX(-50%);
+  background: rgba(0,0,0,.5); padding: 6px 18px; border-radius: 999px; font-size: 16px; }
+#brake-tip { position: absolute; bottom: 30vh; left: 50%; transform: translateX(-50%);
+  color: #ff5050; font-size: 26px; font-weight: bold; text-shadow: 0 0 10px #000; }
+
+#mood-tip { position: absolute; top: 9vh; left: 50%; transform: translateX(-50%);
+  font-size: 22px; font-weight: bold; padding: 6px 20px; border-radius: 999px; text-shadow: 0 1px 4px #000; }
+#mood-tip.green { background: rgba(39,174,96,.85); }
+#mood-tip.red { background: rgba(192,57,43,.85); }
+#end-quote { font-size: 20px !important; font-style: italic; color: #ffe08a; opacity: 1 !important; }
+
+/* Subtitles */
+#subs { position: absolute; left: 50%; bottom: 10vh; transform: translateX(-50%);
+  width: min(900px, 90vw); text-align: center; pointer-events: none; }
+#sub-npc { font-size: 26px; min-height: 36px; text-shadow: 0 2px 6px #000; color: #ffe08a; }
+#sub-player { font-size: 18px; min-height: 26px; margin-top: 6px; opacity: .75; text-shadow: 0 2px 6px #000; }
+#sub-player.draft { opacity: .45; font-style: italic; }
+
+/* Input row */
+#input-row { position: absolute; left: 50%; bottom: 2.5vh; transform: translateX(-50%);
+  width: min(700px, 92vw); display: flex; gap: 8px; }
+#input { flex: 1; font-size: 18px; padding: 10px 14px; border-radius: 10px; border: 0;
+  background: rgba(255,255,255,.92); color: #000; }
+#input-row button { font-size: 18px; padding: 0 16px; border: 0; border-radius: 10px; cursor: pointer; }
+#btn-mic.on { background: #e4572e; color: #fff; animation: pulse 1s infinite; }
+@keyframes pulse { 50% { filter: brightness(1.3); } }
+#input-row.locked { opacity: .5; pointer-events: none; }
+
+/* Ending screen */
+#end-bg.win { background-color: #1e5631; }
+#end-bg.lose { background-color: #5a1a1a; }
+
+/* Debug panel */
+#debug { position: absolute; left: 0; top: 0; width: 380px; max-height: 100vh; overflow: auto;
+  background: rgba(0,0,0,.85); font: 12px/1.5 monospace; padding: 10px; z-index: 50; }
+.debug-head { display: flex; justify-content: space-between; margin-bottom: 6px; }
+#debug ol { padding-left: 20px; }
+#debug li { margin-bottom: 4px; }

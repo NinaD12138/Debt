@@ -1,0 +1,107 @@
+{
+ "source": "ai",
+ "npc": "3-07",
+ "note": "Win route: talk your way in, apply pressure, then ease off at the right moment",
+ "turns": [
+  {
+   "text": "Hi, building management. Water's leaking from your unit into the one below.",
+   "label": "convincing",
+   "line": "A leak? Hang on... let me check the kitchen. Which management guy are you?",
+   "emotion": "suspicious",
+   "events": [],
+   "ending": null,
+   "state": {
+    "stage": 1,
+    "turn": 1,
+    "fooled": 1,
+    "busted": 0,
+    "pressure": 30,
+    "greenStreak": 0
+   }
+  },
+  {
+   "text": "I'm Lee, the new guy. 2-07's ceiling is soaked. I just need a quick look at your pipes.",
+   "label": "convincing",
+   "line": "Fine. Give me a sec.",
+   "emotion": "calm",
+   "events": [
+    "door_open"
+   ],
+   "ending": null,
+   "state": {
+    "stage": 2,
+    "turn": 0,
+    "fooled": 2,
+    "busted": 0,
+    "pressure": 30,
+    "greenStreak": 0
+   }
+  },
+  {
+   "text": "Mr. Wang. Eighty thousand, due today. I need an answer.",
+   "label": "hard",
+   "line": "You're... a debt collector? I never said I wouldn't pay!",
+   "emotion": "angry",
+   "events": [],
+   "ending": null,
+   "state": {
+    "stage": 2,
+    "turn": 1,
+    "fooled": 2,
+    "busted": 0,
+    "pressure": 45,
+    "greenStreak": 0
+   }
+  },
+  {
+   "text": "Your neighbors are already asking why people keep knocking on your door.",
+   "label": "hard",
+   "line": "Keep your voice down... please.",
+   "emotion": "scared",
+   "events": [],
+   "ending": null,
+   "state": {
+    "stage": 2,
+    "turn": 2,
+    "fooled": 2,
+    "busted": 0,
+    "pressure": 60,
+    "greenStreak": 0
+   }
+  },
+  {
+   "text": "Does your wife know about this yet? Friday is the deadline.",
+   "label": "hard",
+   "line": "Don't... don't tell her...",
+   "emotion": "scared",
+   "events": [
+    "enter_green"
+   ],
+   "ending": null,
+   "state": {
+    "stage": 2,
+    "turn": 3,
+    "fooled": 2,
+    "busted": 0,
+    "pressure": 75,
+    "greenStreak": 1
+   }
+  },
+  {
+   "text": "Look, I don't want to make this hard for you. Twenty thousand now, the rest in installments.",
+   "label": "soft",
+   "line": "Twenty... okay. I'll transfer it today.",
+   "emotion": "calm",
+   "events": [],
+   "ending": "paid",
+   "state": {
+    "stage": 2,
+    "turn": 4,
+    "fooled": 2,
+    "busted": 0,
+    "pressure": 65,
+    "greenStreak": 2
+   }
+  }
+ ]
+}
