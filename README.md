@@ -33,6 +33,37 @@ For NPC speech, follow the [local voice setup and Jupyter example](voice/README.
 
 To rehearse the approved v2 delivery and measure start of playback, use the [3-07 v2 timing preview](voice/v2-preview/README.md).
 
+### Resident Act 2 speech on Windows
+
+Use the [audio.cpp v0.9.7 release](https://github.com/0xShug0/audio.cpp/releases/tag/v0.9.7). For a Windows machine with a compatible NVIDIA GPU, use the Windows x64 CUDA bundle supported by its driver and the matching CUDA runtime. Use the Windows x64 CPU portable bundle for a CPU baseline. Extract your bundle into `.voice-runtime/vox-server/` with its companion files. Keep the existing model at `.voice-runtime/vox/voxcpm2-q8_0.gguf` and the two 06 WAVs in `voice/reference/`.
+
+From the Debt folder, start the engine in its own PowerShell window. Set the backend to `cuda` for the CUDA bundle or `cpu` for the CPU bundle.
+
+```powershell
+New-Item -ItemType Directory -Force logs | Out-Null
+$backend = 'cuda'
+.\.voice-runtime\vox-server\audiocpp_server.exe --config .\voice\audiocpp-server.json --backend $backend --log-file .\logs\debt-06-native.log
+```
+
+Set `DEBT_VOX_SERVER_PORT=8396` in the existing `.env` and restart Debt with `npm.cmd start`. The two processes communicate on `127.0.0.1`. Unset `DEBT_VOX_SERVER_PORT` and restart Debt to select the original Act 2 CLI.
+
+Before playtesting, run the first request to build both caches. Run the second to measure a new line with those caches populated. These requests exercise the same endpoint as the game and require no OpenAI key.
+
+```powershell
+$uri = 'http://127.0.0.1:3000/api/tts'
+$lines = @('Friday. After six.', "Yeah, well… I don't keep that kind of cash in the house.")
+for ($i = 0; $i -lt $lines.Count; $i++) {
+  $body = @{ stage = 2; text = $lines[$i] } | ConvertTo-Json -Compress
+  $time = Measure-Command {
+    Invoke-WebRequest -UseBasicParsing -Uri $uri -Method Post -ContentType 'application/json; charset=utf-8' -Body ([System.Text.Encoding]::UTF8.GetBytes($body)) -OutFile "debt-06-test-$i.wav" -ErrorAction Stop
+  }
+  '{0:F2}s {1}' -f $time.TotalSeconds, $lines[$i]
+}
+Select-String -Path .\logs\debt-06-native.log -Pattern 'voxcpm2\.(prompt_cache\.hit|prompt_audio_embedding_cache\.hit|prompt_encode_ms)'
+```
+
+The first request should log `prompt_cache.hit 0`. The second should log `prompt_cache.hit 1` and near-zero `prompt_encode_ms`. This mode retains the weights and encoded references during the run. Measure the full in-game turn separately against the 15-second playback deadline.
+
 ## Game rules
 
 A game lasts at most 10 turns. The model scores each player line, and `server/rules.js` adds up the scores. The model never decides an outcome.

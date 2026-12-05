@@ -1,0 +1,21 @@
+{
+  "host": "127.0.0.1",
+  "port": 8396,
+  "backend": "cpu",
+  "threads": 4,
+  "ui": false,
+  "lazy_load": false,
+  "idle_unload_ms": 0,
+  "models": [
+    {
+      "id": "debt-06",
+      "family": "voxcpm2",
+      "path": "../.voice-runtime/vox/voxcpm2-q8_0.gguf",
+      "task": "tts",
+      "mode": "offline",
+      "session_options": {
+        "voxcpm2.prompt_cache_slots": 1
+      }
+    }
+  ]
+}
