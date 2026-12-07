@@ -9,11 +9,11 @@ const template = readFileSync(new URL('../data/prompt.txt', import.meta.url), 'u
 export const DIALOGUE_MODEL = process.env.DIALOGUE_MODEL || 'gpt-6.2-sol';
 const scoreByStage = {
   1: new Map([
-    ['hostile', -10], ['neutral', 0], ['greeting', 2],
+    ['hostile', -10], ['neutral', 0], ['greeting', 0],
     ['plausible_identity', 10], ['credible_business', 20], ['corroborating_detail', 10]
   ]),
   2: new Map([
-    ['deescalation', -15], ['hostile', 0], ['neutral', 0], ['contradiction', 20], ['actionable_pressure', 25]
+    ['deescalation', -15], ['hostile', 0], ['neutral', 0], ['contradiction', 10], ['actionable_pressure', 15]
   ])
 };
 const emotions = ['suspicious', 'calm', 'scared', 'angry'];

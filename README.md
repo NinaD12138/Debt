@@ -77,8 +77,8 @@ The closed-door conversation has no turn limit. The model scores each player lin
 
 | Act | Turns | Score per turn | Outcome |
 | --- | --- | --- | --- |
-| Act 1, door closed | Unlimited | Trust, -20 to +40 | Trust starts at 30. A total of 70 or higher opens the door. The conversation continues until trust reaches the threshold. |
-| Act 2, door open | Unlimited | Fear, -15 to +25 | Fear starts at 40. A total of 85 or higher ends in `paid`. |
+| Act 1, door closed | Unlimited | Trust, -20 to +40 | Trust starts at 30. At least three turns, two distinct credible reasons, and trust of 70 or higher open the door. The conversation continues until trust reaches the threshold. |
+| Act 2, door open | 5 to 10 turns for repayment | Fear, -15 to +15 | Fear starts at 40. A total of 85 or higher ends in `paid` from turn 5. If no outcome has occurred by turn 10, Wang sends the player away. |
 
 The model selects a fixed scoring category. Positive fear scores require a supporting quote from a recent NPC reply. In Act 2, a direct personal insult or explicit threat counts as hostile and scores zero. The first hostile turn triggers E04 and a spoken warning. Another hostile turn immediately afterward triggers F01 (`fight`). Any other valid reply clears the warning, including a greeting or a return to repayment. A void turn preserves it. Explicit de-escalation still lowers fear. All thresholds live in `data/rules.json`.
 
@@ -133,3 +133,7 @@ Each turn adds a line to `logs/turns.jsonl` with a timestamp. Use `score`, `rawS
 - Change score ranges, thresholds and turn limits in `data/rules.json`. Edit the character in `data/npc.json`. Edit the dialogue and scoring instructions in `data/prompt.txt`.
 - `data/npc.json` also keeps voice notes: `emotionInstructions` has a `closed` set for Act 1 and an `open` set for Act 2. Use them as the brief when recording or choosing clips.
 - The dialogue service calls `gpt-6.2-sol` via OpenAI Chat Completions with low reasoning effort and JSON output. It returns the assessment, supporting quote, subtitle and emotion in one call. Set `DIALOGUE_MODEL` in `.env` to try another model. [GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol)
+
+### Streaming voice
+
+Start the local [v2 voice service](voice/v2-preview/README.md) and set `DEBT_V2_VOICE_PORT=8073` to enable streaming on the main game page. Spoken NPC replies are limited to ten seconds.

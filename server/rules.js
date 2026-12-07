@@ -19,7 +19,8 @@ export function step(state, rawScore, rules, assessment = 'neutral') {
     const r = rules.stage1;
     score = clamp(rawScore, r.scoreMin, r.scoreMax);
     s.trust = Math.max(0, s.trust + score);
-    if (s.trust >= r.openAt) {
+    s.credibleReasons = (state.credibleReasons ?? 0) + Number(assessment === "credible_business");
+    if (s.stageTurn >= r.minTurns && s.trust >= r.openAt && s.credibleReasons >= r.minReasons) {
       events.push("door_open");
       s.stage = 2;
       s.fear = rules.stage2.initialFear;
@@ -33,9 +34,10 @@ export function step(state, rawScore, rules, assessment = 'neutral') {
     if (hostile && state.warned) ending = 'fight';
     score = hostile ? 0 : clamp(rawScore, r.scoreMin, r.scoreMax);
     s.fear = Math.max(0, Math.min(r.payAt, s.fear + score));
-    if (!hostile && s.fear >= r.payAt) {
+    if (!hostile && s.stageTurn >= r.minTurns && s.fear >= r.payAt) {
       ending = "paid";
     }
+    if (!ending && s.stageTurn >= r.maxTurns) ending = "kicked";
   }
 
   return { state: s, score, events, ending };

@@ -34,11 +34,41 @@ function modelResponse(reply) {
   return Response.json({ choices: [{ message: { content: JSON.stringify(reply) } }] });
 }
 
+test('The game streams the final line with the correct stage preset', async t => {
+  const seen = [];
+  const voice = createServer(async (req, res) => {
+    let body = '';
+    for await (const chunk of req) body += chunk;
+    seen.push(JSON.parse(body));
+    res.writeHead(200, { 'Content-Type': 'application/x-ndjson' });
+    res.write(JSON.stringify({ type: 'pcm', audio: 'AAA=' }) + '\n');
+    res.end(JSON.stringify({ type: 'done' }) + '\n');
+  }).listen(0, '127.0.0.1');
+  await once(voice, 'listening');
+  const old = process.env.DEBT_V2_VOICE_PORT;
+  process.env.DEBT_V2_VOICE_PORT = String(voice.address().port);
+  t.after(async () => {
+    if (old === undefined) delete process.env.DEBT_V2_VOICE_PORT;
+    else process.env.DEBT_V2_VOICE_PORT = old;
+    await new Promise(resolve => voice.close(resolve));
+  });
+  const post = await serve(t);
+  for (const stage of [1, 2]) {
+    const response = await post('/api/tts/stream', { stage, text: 'The final line.' });
+    assert.equal(response.status, 200);
+    assert.deepEqual((await response.text()).trim().split('\n').map(row => JSON.parse(row).type), ['pcm', 'done']);
+  }
+  assert.deepEqual(seen, [
+    { style: 'closed_impatient', text: 'The final line.', exact: true },
+    { style: 'open_nervous', text: 'The final line.', exact: true }
+  ]);
+});
+
 test('The opening reply uses Javert, the next reply uses 06, and speech retries do not score another turn', async t => {
   let judgments = 0;
   const calls = [];
   const post = await serve(t, {
-    judgeTurn: async () => { judgments++; return { score: 35, line: 'All right.', emotion: 'calm' }; },
+    judgeTurn: async () => { judgments++; return { score: 35, assessment: 'credible_business', line: 'All right.', emotion: 'calm' }; },
     writeTurn: async () => {},
     speak: async (stage, text) => {
       calls.push([stage, text]);
@@ -46,7 +76,7 @@ test('The opening reply uses Javert, the next reply uses 06, and speech retries 
       return PCM_WAV;
     }
   });
-  const before = { ...initialState(), turn: 1, stageTurn: 1, trust: 35 };
+  const before = { ...initialState(), turn: 2, stageTurn: 2, trust: 35, credibleReasons: 1 };
   const opened = await (await post('/api/turn', { state: before, text: 'Can we talk?' })).json();
   assert.deepEqual(opened.events, ['door_open']);
   const first = { stage: before.stage, text: opened.line };
@@ -178,7 +208,7 @@ test('The turn endpoint reaches reachable endings, logs each turn and keeps the 
   });
 
   const routes = [
-    ['paid', [...Array(12).fill(['neutral', 0]), ['credible_business', 20], ['credible_business', 20], ...Array(12).fill(['neutral', 0]), ['contradiction', 20], ['actionable_pressure', 25]], s => assert.equal(s.fear, 85)],
+    ['paid', [...Array(12).fill(['neutral', 0]), ['credible_business', 20], ['credible_business', 20], ...Array(5).fill(['neutral', 0]), ['contradiction', 10], ['contradiction', 10], ['contradiction', 10], ['actionable_pressure', 15]], s => assert.equal(s.fear, 85)],
   ];
 
   for (const [ending, scores, checkFinal] of routes) {
@@ -205,7 +235,7 @@ test('The turn endpoint reaches reachable endings, logs each turn and keeps the 
     checkFinal(state);
     assert.equal((await post('/api/turn', { state, text: 'Continue' })).status, 409);
   }
-  assert.equal(records.length, 28);
+  assert.equal(records.length, 23);
 });
 
 test('Greeting, identity, punctuation variants and de-escalation use fixed scores', async t => {
@@ -219,14 +249,14 @@ test('Greeting, identity, punctuation variants and de-escalation use fixed score
   });
   const play = async (state, text) => (await post('/api/turn', { state, text })).json();
   const greeting = await play(initialState(), 'Hi!');
-  assert.equal(greeting.state.trust, 32);
+  assert.equal(greeting.state.trust, 30);
   assessment = 'plausible_identity';
   const identity = await play(greeting.state, "I'm the delivery driver.");
-  assert.equal(identity.state.trust, 42);
+  assert.equal(identity.state.trust, 40);
   assessment = 'hostile';
   const replay = await play(identity.state, "I'M THE DELIVERY DRIVER!!!");
   assert.equal(replay.score, -5);
-  assert.equal(replay.state.trust, 37);
+  assert.equal(replay.state.trust, 35);
   assert.equal(replay.ending, null);
   assessment = 'deescalation';
   const calm = await play({ ...initialState(), stage: 2, turn: 3, stageTurn: 2, fear: 20 },
@@ -248,7 +278,7 @@ test('Greeting, identity, punctuation variants and de-escalation use fixed score
     ...unconfirmed.state.history, { who: 'player', text: evidence }
   ] }, 'Take it out now.');
   assert.equal(claimed.score, 0);
-  const paid = await play({ ...claimed.state, history: [
+  const paid = await play({ ...claimed.state, stageTurn: 4, history: [
     ...claimed.state.history, { who: 'npc', text: evidence }
   ] }, 'Transfer the two hundred now.');
   assert.equal(paid.state.fear, 85);
@@ -378,7 +408,7 @@ test('Only consecutive valid hostile turns at the open door lead to a fight', as
     assert.deepEqual(again.events, ['fight_warning']);
     assert.equal(again.ending, null);
   }
-  const paid = await play(first.state, 'actionable_pressure', 'Can you transfer that installment now?');
+  const paid = await play({ ...first.state, fear: 70, stageTurn: 4 }, 'actionable_pressure', 'Can you transfer that installment now?');
   assert.equal(paid.state.warned, false);
   assert.equal(paid.state.fear, 85);
   assert.equal(paid.ending, 'paid');

@@ -5,6 +5,7 @@ import {createScreen,closed,open} from './scenes.mjs';
 
 import {newVisit, getTurn, replayPath, mock, offline, loadReplay, replayTurn, showMeter, logTurn} from './session.mjs';
 
+const MAX_NPC_SPEECH_SECONDS = 10;
 const $ = id => document.getElementById(id);
 const skip = $('skip'), phase = $('phase'), status = $('status');
 const idle = {calm:'E09',suspicious:'E09',angry:'E10',scared:'E11'};
@@ -93,13 +94,48 @@ async function post(route,body,signal) {
   }
   return res;
 }
+async function* streamAudio(stage,line,signal) {
+  const res=await post('/api/tts/stream',{stage,text:line},signal);
+  const reader=res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let tail='';
+  try {
+    while(true) {
+      const {value,done}=await reader.read();
+      if(done) throw new Error('Incomplete voice stream.');
+      const lines=(tail+value).split('\n');
+      tail=lines.pop();
+      for(const record of lines) {
+        if(!record.trim()) continue;
+        const packet=JSON.parse(record);
+        if(packet.type==='done') return;
+        if(packet.type==='error') throw new Error('Streaming voice failed.');
+        if(packet.type!=='pcm') continue;
+        const bytes=Uint8Array.from(atob(packet.audio),char=>char.charCodeAt(0));
+        const view=new DataView(bytes.buffer);
+        const buffer=audioContext.createBuffer(1,bytes.length/2,48000);
+        const channel=buffer.getChannelData(0);
+        for(let i=0;i<channel.length;i++) channel[i]=view.getInt16(i*2,true)/32768;
+        yield buffer;
+      }
+    }
+  } finally {
+    await reader.cancel().catch(()=>{});
+  }
+}
 async function getVoice(stage,line,signal) {
   if(offline || muted || !audioContext || audioContext.state!=='running') return null;
+  const stream=streamAudio(stage,line,signal);
+  try {
+    const first=await stream.next();
+    if(!first.done) return {buffer:first.value,stream};
+  } catch(error) {
+    if(signal.aborted) throw error;
+  }
   try {
     const res=await post('/api/tts',{stage,text:line},signal);
     const buffer=await audioContext.decodeAudioData(await res.arrayBuffer());
     signal.throwIfAborted();
-    return buffer;
+    return {buffer};
   } catch(error) {
     if(signal.aborted) throw error;
     console.warn('Stage '+stage+' TTS unavailable:',error.message);
@@ -107,24 +143,44 @@ async function getVoice(stage,line,signal) {
     return null;
   }
 }
-function speak(buffer,id) {
-  const source=audioContext.createBufferSource();
+async function speak({buffer,stream},id,controller) {
   const analyser=audioContext.createAnalyser();
-  source.buffer=buffer;
-  let output=source;
+  let output=analyser;
   if(id==='C03') {
     const filter=audioContext.createBiquadFilter();
     filter.type='lowpass';filter.frequency.value=900;filter.Q.value=0.7;
-    source.connect(filter);output=filter;
+    filter.connect(analyser);output=filter;
   }
-  output.connect(analyser).connect(masterGain);
+  analyser.connect(masterGain);
   const start=audioContext.currentTime;
-  const done=new Promise(resolve=>{source.onended=()=>{
-    source.disconnect();output.disconnect();analyser.disconnect();resolve();
-  };});
-  source.start();
+  const cutoff=start+MAX_NPC_SPEECH_SECONDS;
+  let next=start;
+  function schedule(chunk) {
+    const source=audioContext.createBufferSource();
+    source.buffer=chunk;
+    source.connect(output);
+    const done=new Promise(resolve=>{source.onended=()=>{source.disconnect();resolve();};});
+    const at=Math.max(next,audioContext.currentTime);
+    source.start(at,0,Math.min(chunk.duration,cutoff-at));
+    next=Math.min(cutoff,at+chunk.duration);
+    return done;
+  }
+  let finished=schedule(buffer);
   screen.rigSpeech(id,()=>audioContext.currentTime-start,createSpeechMeter(analyser));
-  return done;
+  const timer=setTimeout(()=>controller.abort(),MAX_NPC_SPEECH_SECONDS*1000);
+  try {
+    if(stream) for await(const chunk of stream) {
+      if(Math.max(next,audioContext.currentTime)>=cutoff) break;
+      finished=schedule(chunk);
+    }
+  } catch(error) {
+    if(!controller.signal.aborted) console.warn('Speech stream interrupted:',error.message);
+  } finally {
+    await finished;
+    clearTimeout(timer);
+    if(output!==analyser) output.disconnect();
+    analyser.disconnect();
+  }
 }
 function browserVoice(line,stage) {
   if(muted || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return null;
@@ -132,7 +188,7 @@ function browserVoice(line,stage) {
   window.Voice.configureUtterance(utterance,stage);
   return new Promise(resolve=>{
     const finish=()=>{clearTimeout(timer);resolve();};
-    const timer=setTimeout(()=>{speechSynthesis.cancel();finish();},Math.max(10000,line.length*150+3000));
+    const timer=setTimeout(()=>{speechSynthesis.cancel();finish();},MAX_NPC_SPEECH_SECONDS*1000);
     utterance.onend=utterance.onerror=finish;
     speechSynthesis.speak(utterance);
   });
@@ -174,7 +230,7 @@ async function submitTurn(text,recorded=null) {
     controller.signal.throwIfAborted();
     const browserSpeech=voice ? null : browserVoice(response.line,act);
     const performance=screen.clip(id,{loop:Boolean(voice || browserSpeech),fallback:act===1?closed:open,silent:true});
-    const spoken=voice?speak(voice,id):(browserSpeech ?? performance);
+    const spoken=voice?speak(voice,id,controller):(browserSpeech ?? performance);
     screen.panel.addNPC(response.line);
     state=response.state;
     logTurn(text,response);

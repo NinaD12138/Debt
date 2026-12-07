@@ -9,7 +9,7 @@ function play(scores) {
   let state = initialState();
   let last;
   for (const score of scores) {
-    last = step(state, score, rules);
+    last = step(state, score, rules, state.stage === 1 && score === 20 ? "credible_business" : undefined);
     state = last.state;
     if (last.ending) break;
   }
@@ -26,8 +26,8 @@ const cases = [
     assert.equal(r.state.trust, 20);
     assert.equal(r.ending, null);
   }],
-  ["closed-door conversation can continue past ten turns and then open", [...Array(12).fill(0), 40], (r) => {
-    assert.equal(r.state.turn, 13);
+  ["closed-door conversation can continue past ten turns and then open", [...Array(12).fill(0), 20, 20], (r) => {
+    assert.equal(r.state.turn, 14);
     assert.equal(r.state.stage, 2);
     assert.equal(r.ending, null);
   }],
@@ -36,25 +36,29 @@ const cases = [
     assert.equal(r.state.stage, 1);
     assert.equal(r.ending, null);
   }],
-  ["70 opens the door and initializes fear", [40], (r) => {
+  ["two distinct reasons at 70 open the door on turn three", [0, 20, 20], (r) => {
     assert.deepEqual(r.events, ["door_open"]);
     assert.equal(r.state.trust, 70);
     assert.equal(r.state.stage, 2);
     assert.equal(r.state.stageTurn, 0);
     assert.equal(r.state.fear, 40);
   }],
-  ["84 does not trigger payment", [40, 20, 24], (r) => {
+  ["84 does not trigger payment", [0, 20, 20, 0, 0, 0, 20, 24], (r) => {
     assert.equal(r.state.fear, 84);
     assert.equal(r.ending, null);
   }],
-  ["85 triggers payment", [40, 20, 25], (r) => {
+  ["85 triggers payment", [0, 20, 20, 0, 10, 10, 10, 15], (r) => {
     assert.equal(r.state.fear, 85);
+    assert.equal(r.state.stageTurn, 5);
     assert.equal(r.ending, "paid");
   }],
-  ["can pay after more than ten open-door turns", [40, ...Array(12).fill(0), 20, 25], (r) => {
-    assert.equal(r.state.stageTurn, 14);
-    assert.equal(r.state.fear, 85);
-    assert.equal(r.ending, "paid");
+  ["ends on the tenth open-door turn", [0, 20, 20, ...Array(10).fill(0)], (r) => {
+    assert.equal(r.state.stageTurn, 10);
+    assert.equal(r.state.fear, 40);
+    assert.equal(r.ending, "kicked");
+  }],
+  ["a single reason cannot open the door", [40], (r) => {
+    assert.equal(r.state.stage, 1);
   }],
   ["out-of-range scores are clamped", [99], (r) => assert.equal(r.score, 40)],
   ["non-number score counts as minimum", ["abc"], (r) => {

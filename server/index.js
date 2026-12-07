@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { pipeline } from 'node:stream/promises';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
@@ -13,6 +14,7 @@ const rules = JSON.parse(readFileSync(path.join(projectDir, 'data/rules.json'), 
 const transitions = {
   paid: { line: "All right, I get it. I'll pay now. Just keep your voice down, will you?", emotion: 'scared' },
   fight_warning: { line: "Watch your mouth. Talk to me like that again and I'll swing.", emotion: 'angry' },
+  kicked: { line: "That’s enough. We’re done here. Get out.", emotion: 'angry' },
   fight: { line: "I warned you!", emotion: 'angry' },
   door_open: { line: "All right, hang on. Let me get the door. This latch always sticks.", emotion: 'calm' }
 };
@@ -35,6 +37,7 @@ function readState(value) {
       ['player', 'npc'].includes(entry.who) && validText(entry.text))) return null;
   return {
     stage, turn, stageTurn, trust, fear, ending,
+    ...(Number.isSafeInteger(value.credibleReasons) && value.credibleReasons >= 0 && value.credibleReasons <= turn ? { credibleReasons: value.credibleReasons } : {}),
     ...(value.warned === undefined ? {} : { warned: value.warned }),
     history: history.slice(-rules.historyLines).map(({ who, text }) => ({ who, text }))
   };
@@ -70,7 +73,7 @@ export function createApp({ judgeTurn = judge, writeTurn = logTurn, speak = crea
     const normalized = normalizeDialogue(text);
     const repeated = before.stage === 1 && normalized && before.history.some(entry =>
       entry.who === 'player' && normalizeDialogue(entry.text) === normalized);
-    const result = step(before, openingGreeting ? 2 : repeated ? -5 : score, rules, assessment);
+    const result = step(before, openingGreeting ? 0 : repeated ? -5 : score, rules, openingGreeting || repeated ? undefined : assessment);
     const { line, emotion } = transitions[result.ending ?? result.events[0]] ?? judgment;
     const state = { ...result.state, ending: result.ending };
     state.history = [...before.history, { who: 'player', text }, { who: 'npc', text: line }]
@@ -83,6 +86,34 @@ export function createApp({ judgeTurn = judge, writeTurn = logTurn, speak = crea
     });
 
     res.json({ state, score: result.score, line, emotion, events: result.events, ending: result.ending, void: false });
+  });
+
+  app.post('/api/tts/stream', async (req, res) => {
+    const { stage, text } = req.body ?? {};
+    if (![1, 2].includes(stage) || !validText(text) || text.includes('\0')) {
+      return res.status(400).json({ error: 'Invalid speech request.' });
+    }
+    const port = Number(process.env.DEBT_V2_VOICE_PORT);
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+      return res.status(503).json({ error: 'Streaming voice is not configured.' });
+    }
+    const controller = new AbortController();
+    res.once('close', () => controller.abort());
+    try {
+      const response = await fetch('http://127.0.0.1:' + port + '/api/speech', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ style: stage === 1 ? 'closed_impatient' : 'open_nervous', text: text.trim(), exact: true }),
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(300_000)])
+      });
+      if (!response.ok || !response.headers.get('content-type')?.startsWith('application/x-ndjson')) {
+        await response.body?.cancel();
+        return res.status(502).json({ error: 'Streaming voice is unavailable.' });
+      }
+      res.type('application/x-ndjson').set('Cache-Control', 'no-store');
+      await pipeline(response.body, res);
+    } catch {
+      if (!res.destroyed && !res.headersSent) res.status(502).json({ error: 'Streaming voice is unavailable.' });
+    }
   });
 
   app.post('/api/tts', async (req, res) => {

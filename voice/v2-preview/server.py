@@ -147,12 +147,13 @@ class ResidentEngine:
             state['error'] = error
         return state
 
-    def packets(self, style, text):
+    def packets(self, style, text, exact=False):
         stage, kind, _, seed = self.profile['DEMO'][style]
         instruction = self.profile['STYLE'][(stage, kind)]
         if style == 'open_nervous':
             instruction = OPEN_TEST_DELIVERY
-            text = with_short_stutter(text)
+            if not exact:
+                text = with_short_stutter(text)
         return native_pcm(self.port, {'model': MODEL_ID, 'stream_format': 'sse', 'request': {
             'text': f'({instruction}){text}', 'voice_ref': str(self.scratch / f'{stage}-identity.wav'),
             'options': {'seed': seed, 'num_inference_steps': 10, 'guidance_scale': 2, 'max_tokens': 300,
@@ -271,7 +272,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Cache-Control', 'no-store')
             self.end_headers()
             sent_audio = False
-            with closing(engine.packets(style, text.strip())) as packets:
+            with closing(engine.packets(style, text.strip(), exact=body.get('exact') is True)) as packets:
                 for pcm in packets:
                     emit({'type': 'pcm', 'audio': base64.b64encode(pcm).decode('ascii')})
                     sent_audio = True
